@@ -80,7 +80,7 @@ The Rust unit tests live next to the code (`#[cfg(test)]` modules of `src/lib.rs
 The *Checks* workflow (`.github/workflows/checks.yml`) runs on every pull request and every push to `dev`:
 
 ```bash
-npm ci
+npm ci --ignore-scripts
 ```
 
 ```bash
