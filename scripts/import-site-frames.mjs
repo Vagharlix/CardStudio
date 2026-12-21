@@ -17,8 +17,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import sharp from 'sharp';
+import { SITE, get, pool } from './site.mjs';
 
-const SITE = 'https://mtgcardbuilder.com';
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const web = path.join(root, 'web');
 const framesDir = path.join(web, 'js/frames');
@@ -30,24 +30,6 @@ const KEEP_PNG = new Set(['/img/blank.png', '/img/black.png', '/img/blankThumb.p
 const SAFE_SCRIPT = /^[A-Za-z0-9_.,()&+-]+\.js$/;
 const SAFE_IMG = /^\/img\/[A-Za-z0-9_ .,()&+'!-]+(\/[A-Za-z0-9_ .,()&+'!-]+)*\.(png|svg|jpg|jpeg|webp|gif)$/i;
 
-async function get(url, attempt = 1) {
-  try {
-    const res = await fetch(url, { headers: { 'User-Agent': 'Mozilla/5.0 (card-studio import)' } });
-    if (res.status === 404 || res.status === 403) return null;
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    return Buffer.from(await res.arrayBuffer());
-  } catch (e) {
-    if (attempt >= 4) throw new Error(url + ': ' + e.message, { cause: e });
-    await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
-    return get(url, attempt + 1);
-  }
-}
-async function pool(items, size, fn) {
-  const queue = items.slice();
-  await Promise.all(Array.from({ length: size }, async () => {
-    while (queue.length) await fn(queue.shift());
-  }));
-}
 
 // ---------------------------------------------------------------- scripts
 if (SCRIPTS) {
