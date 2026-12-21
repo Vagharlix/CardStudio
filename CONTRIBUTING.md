@@ -13,7 +13,7 @@ Read [docs/architecture.md](docs/architecture.md) (and its [known pitfalls](docs
 ## Setup
 
 - Node (the version in `.node-version`) and npm.
-- Rust stable, and on Linux the Tauri system packages:
+- Rust: the version in `rust-toolchain.toml` (rustup installs it on the first `cargo` command), and on Linux the Tauri system packages:
 
 ```bash
 sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf rpm libfuse2
@@ -43,6 +43,12 @@ npx tauri dev
 
 ## Checks
 
+JavaScript (ESLint on `web/js/app/`, `web/sw.js`, `scripts/` and `.github/scripts/`; the imported engine and frame packs are left out):
+
+```bash
+npm run lint
+```
+
 Rust, from `src-tauri/`:
 
 ```bash
@@ -64,12 +70,42 @@ rustup target add aarch64-linux-android
 ```
 
 ```bash
-cargo check --lib --target aarch64-linux-android
+cargo clippy --lib --target aarch64-linux-android -- -D warnings
 ```
 
 The Rust unit tests live next to the code (`#[cfg(test)]` modules of `src/lib.rs` and `src/library.rs`). They prove that file names are sanitized and checked, that the gallery files are written atomically (no temporary file left, overwrite in place), that hidden files are not listed, that the Android copy only adds missing or changed files, and that a file sent as JSON (base64 or byte array) is decoded.
 
 ## What the CI runs
+
+The *Checks* workflow (`.github/workflows/checks.yml`) runs on every pull request and every push to `dev`:
+
+```bash
+npm ci
+```
+
+```bash
+npm run lint
+```
+
+And from `src-tauri/`:
+
+```bash
+cargo fmt --check
+```
+
+```bash
+cargo clippy --all-targets --locked -- -D warnings
+```
+
+```bash
+cargo clippy --lib --locked --target aarch64-linux-android -- -D warnings
+```
+
+```bash
+cargo test --lib --locked
+```
+
+SonarQube Cloud analyses every pull request (`.sonarcloud.properties`: the code written here, without the imported engine, frame packs and generated files).
 
 The *Issue template* workflow runs on pull requests that change the issue bot, its template or `.node-version`:
 

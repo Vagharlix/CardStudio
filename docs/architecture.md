@@ -28,6 +28,8 @@ src-tauri/
   icons/                 desktop icons (npx tauri icon)
 scripts/                 import and generation scripts
 .github/                 workflows, issue and pull request templates, issue bot, Dependabot
+eslint.config.mjs        ESLint: our code, with the engine globals it relies on declared
+rust-toolchain.toml, .node-version, package.json (packageManager)   pinned tool versions
 ```
 
 ## How the app starts
@@ -60,6 +62,8 @@ The engine works through global functions. The app changes its behavior by repla
 `saveBlob(name, blob)` in `platform.js`: in the app it calls `save_file` with the bytes as the request body on desktop (native save dialog), and as base64 in JSON on Android (written to `Download/Card Studio`). In a browser it is a regular download.
 
 ## CI and publishing
+
+`.github/workflows/checks.yml` (*Checks*) runs on every pull request and push to `dev`: ESLint, `cargo fmt --check`, clippy on desktop and Android (warnings are errors), and the Rust unit tests. SonarQube Cloud analyses each pull request.
 
 `.github/workflows/issue-template.yml` closes a new issue whose template sections are missing or empty (except the owner's and collaborators'), and tests that script on the pull requests that change it. Dependabot proposes monthly updates of the actions, npm and cargo dependencies into `dev`, grouped per ecosystem; Tauri is updated by hand.
 
