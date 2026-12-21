@@ -27,7 +27,7 @@ src-tauri/
   gen/android/           Android project (versioned: LibraryPlugin.kt, launcher icons, signing)
   icons/                 desktop icons (npx tauri icon)
 scripts/                 import and generation scripts
-.github/workflows/build.yml   builds and publishes the apps
+.github/                 workflows, issue and pull request templates, issue bot, Dependabot
 ```
 
 ## How the app starts
@@ -60,6 +60,8 @@ The engine works through global functions. The app changes its behavior by repla
 `saveBlob(name, blob)` in `platform.js`: in the app it calls `save_file` with the bytes as the request body on desktop (native save dialog), and as base64 in JSON on Android (written to `Download/Card Studio`). In a browser it is a regular download.
 
 ## CI and publishing
+
+`.github/workflows/issue-template.yml` closes a new issue whose template sections are missing or empty (except the owner's and collaborators'), and tests that script on the pull requests that change it. Dependabot proposes monthly updates of the actions, npm and cargo dependencies into `dev`, grouped per ecosystem; Tauri is updated by hand.
 
 `.github/workflows/build.yml` (*Build apps*):
 

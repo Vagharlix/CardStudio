@@ -57,7 +57,7 @@ Card Studio is an offline custom card editor for desktop (Linux, Windows, macOS)
 
 - `web/` is the app, served as is: `index.html`, `css/`, `js/app/` (the app's own code: `assets.js`, `storage.js`, `platform.js`, `ui.js`, `print.js`, generated `generated.js` and `custom-frames.js`), the imported engine and `js/frames/`, `img/` and `fonts/` (imported assets). [docs/architecture.md](docs/architecture.md) maps it.
 - `src-tauri/` is the native shell: `src/lib.rs` (commands, saving files), `src/library.rs` (gallery files, settings), `gen/android/` (the Android project, versioned because it holds `LibraryPlugin.kt`, the launcher icons and the signing setup; never regenerate it with `tauri android init`).
-- `scripts/` holds the import and generation scripts; `.github/workflows/build.yml` builds and publishes the apps.
+- `scripts/` holds the import and generation scripts; `.github/` the workflows (`build.yml` builds and publishes the apps, `issue-template.yml` runs the issue bot), the issue and pull request templates and Dependabot.
 - Generated files change only with their source or through their script: `web/js/app/generated.js` (`build-data.mjs`), `web/js/app/custom-frames.js` (`import-site-custom-frames.mjs`), `web/css/card-fonts.css`, `web/js/frames/*`, `web/img/`, `web/fonts/` (`import-site-frames.mjs`, then `fix-fonts.py`), `src-tauri/icons/` and the Android launcher icons (`npx tauri icon`), `docs/assets/` (README captures), lockfiles.
 
 ## Validation

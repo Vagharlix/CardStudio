@@ -1,0 +1,39 @@
+# Mises à jour des dépendances : une fois par mois, mineures et correctifs
+# regroupés en une PR par écosystème ; une version majeure arrive seule.
+# Exclus (à monter à la main, ensemble) : Tauri, son CLI et ses plugins (le CLI
+# refuse un écart entre une crate et le paquet npm du même composant).
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ['*']
+
+  # outils des scripts d'import (sharp, polices, keyrune) et CLI Tauri
+  - package-ecosystem: npm
+    directory: /
+    target-branch: dev
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: '@tauri-apps/*'
+    groups:
+      npm-minor:
+        update-types: [minor, patch]
+
+  - package-ecosystem: cargo
+    directory: /src-tauri
+    target-branch: dev
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 3
+    ignore:
+      - dependency-name: 'tauri*'
+    groups:
+      cargo-minor:
+        update-types: [minor, patch]
