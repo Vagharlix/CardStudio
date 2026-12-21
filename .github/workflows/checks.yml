@@ -1,0 +1,79 @@
+name: Checks
+
+# Vérifications rapides de chaque PR et de dev, sans construire les applis :
+# - checks : ESLint sur le code de l'appli, les scripts et le bot des issues ;
+# - rust : format, clippy (avertissements = erreurs, bureau et Android) et
+#   tests de la crate (bibliothèques système de Tauri nécessaires).
+on:
+  push:
+    branches: [dev]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install JS deps
+        run: npm ci
+
+      - name: Lint
+        run: npm run lint
+
+  rust:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Tauri system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf
+
+      # version de rust-toolchain.toml, plus la cible Android pour le code
+      # #[cfg(target_os = "android")] (vérifié sans NDK : pas d'édition de liens)
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
+        with:
+          toolchain: 1.100.1
+          components: clippy, rustfmt
+          targets: aarch64-linux-android
+
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
+        with:
+          workspaces: src-tauri
+
+      - name: Rust format
+        working-directory: src-tauri
+        run: cargo fmt --check
+
+      # generate_context! embarque web/ (déjà présent dans le dépôt) à la compilation
+      - name: Clippy
+        working-directory: src-tauri
+        run: cargo clippy --all-targets --locked -- -D warnings
+
+      - name: Clippy (Android)
+        working-directory: src-tauri
+        run: cargo clippy --lib --locked --target aarch64-linux-android -- -D warnings
+
+      - name: Rust tests
+        working-directory: src-tauri
+        run: cargo test --lib --locked
