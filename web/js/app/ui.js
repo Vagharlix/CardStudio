@@ -4,22 +4,21 @@
 
 	var $ = function (sel, root) { return (root || document).querySelector(sel); };
 	var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
-	function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
 	function waitFor(test, timeout) {
 		var start = Date.now();
 		timeout = timeout || 8000;
 		return new Promise(function (resolve, reject) {
 			(function check() {
-				var ok = false;
-				try { ok = test(); } catch (e) { ok = false; }
+				var ok;
+				try { ok = test(); } catch { ok = false; }
 				if (ok) return resolve(ok);
 				if (Date.now() - start > timeout) return reject(new Error('timeout'));
 				setTimeout(check, 40);
 			})();
 		});
 	}
-	function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
-	function lsSet(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* ignore */ } }
+	function lsGet(k) { try { return localStorage.getItem(k); } catch { return null; } }
+	function lsSet(k, v) { try { localStorage.setItem(k, v); } catch { /* ignore */ } }
 	function escapeHtml(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
 	/* ------------------------------------------------------------------
@@ -120,7 +119,7 @@
 	};
 	// The engine uses confirm() for big uploads; keep it but never block the app.
 	window.confirm = (function (nativeConfirm) {
-		return function (msg) { try { return nativeConfirm.call(window, msg); } catch (e) { return true; } };
+		return function (msg) { try { return nativeConfirm.call(window, msg); } catch { return true; } };
 	})(window.confirm);
 
 	/* ------------------------------------------------------------------
@@ -282,7 +281,7 @@
 		if (writingText) {
 			clearTimeout(writingText);
 			writingText = null;
-			try { await drawText(); } catch (e) { /* keep going */ }
+			try { await drawText(); } catch { /* keep going */ }
 		}
 		drawCardNow();
 	}
@@ -457,7 +456,7 @@
 		previewCanvas.addEventListener('pointerdown', function (e) {
 			if (e.button !== undefined && e.button > 0) return;
 			e.preventDefault();
-			try { previewCanvas.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+			try { previewCanvas.setPointerCapture(e.pointerId); } catch { /* ignore */ }
 			pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 			if (dragTarget === 'text' && pointers.size === 1) {
 				var idx = textIndexAt(screenPointToCard(e.clientX, e.clientY));
@@ -682,8 +681,8 @@
 	// tells which pack this is.
 	function currentPackId() {
 		var script = document.currentScript;
-		var m = script && /\/pack([^\/?#]+)\.js(?:[?#]|$)/.exec(script.src || '');
-		if (m) { try { return decodeURIComponent(m[1]); } catch (e) { return m[1]; } }
+		var m = script && /\/pack([^/?#]+)\.js(?:[?#]|$)/.exec(script.src || '');
+		if (m) { try { return decodeURIComponent(m[1]); } catch { return m[1]; } }
 		var select = $('#selectFramePack');
 		return select ? select.value : '';
 	}
@@ -876,7 +875,7 @@
 	}
 	function doAutosave() {
 		var json;
-		try { json = JSON.stringify(serializeCard()); } catch (e) { return; }
+		try { json = JSON.stringify(serializeCard()); } catch { return; }
 		if (json === lastAutosave) return;
 		lastAutosave = json;
 		CardStore.setState('autosave', { json: json, key: window.currentCardKey || null, time: Date.now() }).catch(function () {});
@@ -889,7 +888,7 @@
 		autosaveReady = false;
 		clearTimeout(autosaveTimer);
 		await CardStore.delState('autosave').catch(function () {});
-		try { sessionStorage.setItem('cs-after-load', action || 'new'); } catch (e) { /* ignore */ }
+		try { sessionStorage.setItem('cs-after-load', action || 'new'); } catch { /* ignore */ }
 		location.reload();
 	};
 	window.createCardBack = async function () {
@@ -1146,7 +1145,7 @@
 	 * ------------------------------------------------------------------ */
 	async function init() {
 		var after = null;
-		try { after = sessionStorage.getItem('cs-after-load'); sessionStorage.removeItem('cs-after-load'); } catch (e) { /* ignore */ }
+		try { after = sessionStorage.getItem('cs-after-load'); sessionStorage.removeItem('cs-after-load'); } catch { /* ignore */ }
 
 		toggleCardBackgroundColor($('#highlight-transparencies').checked = lsGet('cs-transparency') !== '0');
 		$('#show-legal-lines').checked = lsGet('cs-legal-lines') !== '0';

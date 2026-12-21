@@ -23,13 +23,13 @@
     var k = KEYRUNE_CDN.exec(value);
     if (k) return '/img/keyrune/' + k[2].toLowerCase();
     var url;
-    try { url = new URL(value, location.href); } catch (e) { return value; }
+    try { url = new URL(value, location.href); } catch { return value; }
     var path = url.pathname;
     if (path.indexOf('/img/') !== 0) return value;
     var sameApp = (url.protocol + '//' + url.host) === base;
     if (!sameApp && !LOCAL_HOSTS[url.hostname]) return value;
     // decode %20 etc. once, re-encode on the way out
-    try { path = decodeURI(path); } catch (e) { /* keep raw */ }
+    try { path = decodeURI(path); } catch { /* keep raw */ }
     if (/\.png$/i.test(path) && !KEEP_PNG[path]) path = path.slice(0, -4) + '.webp';
     return encodeURI(path);
   }
@@ -39,7 +39,7 @@
   // the site: frame scripts compare it with their own paths
   // (e.g. `if (!img.src.endsWith('/x.png')) img.src = ...` would reload forever).
   var asked = new WeakMap(); // img -> { asked, served } (absolute URLs)
-  function absolute(u) { try { return new URL(u, document.baseURI).href; } catch (e) { return u; } }
+  function absolute(u) { try { return new URL(u, document.baseURI).href; } catch { return u; } }
   function remember(img, value, mapped) {
     if (typeof value === 'string' && mapped !== value) asked.set(img, { asked: absolute(value), served: absolute(mapped) });
     else asked.delete(img);

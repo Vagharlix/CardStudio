@@ -42,7 +42,7 @@ async function get(url, attempt = 1) {
     if (!res.ok) throw new Error('HTTP ' + res.status);
     return Buffer.from(await res.arrayBuffer());
   } catch (e) {
-    if (attempt >= 4) throw new Error(url + ': ' + e.message);
+    if (attempt >= 4) throw new Error(url + ': ' + e.message, { cause: e });
     await new Promise((r) => setTimeout(r, 1000 * 2 ** attempt));
     return get(url, attempt + 1);
   }
