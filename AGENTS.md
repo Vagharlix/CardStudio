@@ -65,7 +65,8 @@ Card Studio is an offline custom card editor for desktop (Linux, Windows, macOS)
 Run the narrowest existing checks that exercise the change; `CONTRIBUTING.md` lists the commands.
 
 - Documentation-only changes: inspect the rendered Markdown, the links and the final diff; code tests are not required.
-- Rust changes: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --lib` in `src-tauri/`. Android-only Rust code (`#[cfg(target_os = "android")]`) also needs `cargo check --lib --target aarch64-linux-android`.
+- Every JavaScript change (app, scripts, issue bot): `npm run lint` (ESLint: undeclared names, unused bindings, useless assignments). A new engine global used by the app is declared in `eslint.config.mjs`, never silenced inline.
+- Rust changes: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --lib` in `src-tauri/`. Android-only Rust code (`#[cfg(target_os = "android")]`) also needs `cargo clippy --lib --target aarch64-linux-android -- -D warnings`.
 - Kotlin or Android resources: an Android build (the *Build apps* workflow with only Android ticked, on the branch).
 - Web app changes: open the app through `npm run serve` and exercise the changed flow in Chromium at desktop and phone widths; in app mode, the native commands are replaced by a stand-in.
 - Frame or engine changes: load the affected packs, add frames, type text, render, with no page error.
@@ -96,7 +97,7 @@ Before opening the pull request:
 
 Before merging a pull request:
 
-- Require every CI check completed and green, and a clean merge state, for the exact head SHA.
+- Require every CI check completed and green (`checks`, `rust`, SonarCloud, and the others that ran), and a clean merge state, for the exact head SHA.
 - Fix every substantive review finding and resolve every review thread.
 - Query SonarQube Cloud directly for the pull request and require zero unresolved issues, zero security hotspots and zero new-code duplication. A green quality-gate check alone is insufficient when it still reports issues.
 - Re-run the gate after every follow-up commit, including documentation-only fixes, then squash-merge with a neutral title and message, and start again from an up-to-date `dev`.

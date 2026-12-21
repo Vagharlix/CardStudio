@@ -4,6 +4,7 @@
   "private": true,
   "description": "Offline custom card creator (desktop and mobile).",
   "scripts": {
+    "lint": "eslint .",
     "import-engine": "node scripts/import-engine.mjs",
     "serve": "node scripts/serve.mjs",
     "tauri": "tauri",
@@ -13,10 +14,14 @@
     "android:build": "tauri android build --apk"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "@fontsource/poppins": "^5.3.0",
     "@fontsource/roboto": "^5.3.0",
     "@tauri-apps/cli": "^2.9.0",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "keyrune": "^3.19.0",
     "sharp": "^0.33.5"
-  }
+  },
+  "packageManager": "npm@10.9.9"
 }

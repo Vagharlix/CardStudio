@@ -1,0 +1,5 @@
+# Version de Rust figée pour la CI et les machines de dev (mise à jour à la main)
+[toolchain]
+channel = "1.100.1"
+components = ["clippy", "rustfmt"]
+profile = "minimal"

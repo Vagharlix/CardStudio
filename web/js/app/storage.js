@@ -79,8 +79,17 @@
 	}
 	// File name for a card: its name, made safe for every file system, and
 	// not already used by another card (case-insensitive, like Windows/Android).
+	// retire espaces et points en début et en fin, en temps linéaire (une
+	// expression « [\s.]+$ » revient en arrière sur un long nom)
+	function trimDotsAndSpaces(text) {
+		var start = 0, end = text.length;
+		while (start < end && /[\s.]/.test(text[start])) start++;
+		while (end > start && /[\s.]/.test(text[end - 1])) end--;
+		return text.slice(start, end);
+	}
 	function fileBaseFor(key) {
-		var base = String(key).replace(/[\/\\:*?"<>|\u0000-\u001f]/g, '_').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 150) || 'card';
+		// eslint-disable-next-line no-control-regex -- les caractères de contrôle sont interdits dans un nom de fichier
+		var base = trimDotsAndSpaces(String(key).replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_')).slice(0, 150) || 'card';
 		var taken = {};
 		Object.keys(lib.cards).forEach(function (k) { taken[baseOf(lib.cards[k].file).toLowerCase()] = true; });
 		var name = base, n = 2;
@@ -103,8 +112,8 @@
 		lib.location = await invoke('library_info');
 		var at = lib.location.token;
 		var files = await invoke('library_list', { at: at });
-		var cached = null;
-		try { cached = JSON.parse(await invoke('state_get', { key: 'library-index' }) || 'null'); } catch (e) { cached = null; }
+		var cached;
+		try { cached = JSON.parse(await invoke('state_get', { key: 'library-index' }) || 'null'); } catch { cached = null; }
 		var old = cached && cached.token === at ? (cached.files || {}) : {};
 		var jpgs = {};
 		files.forEach(function (f) { jpgs[f.name.toLowerCase()] = f.name; });
@@ -116,7 +125,7 @@
 			var same = meta && meta.size === f.size && (meta.modified == null || meta.modified === f.modified);
 			if (!same) {
 				var obj;
-				try { obj = JSON.parse(await invoke('library_read', { at: at, name: f.name })); } catch (e) { unreadable.push(f.name); continue; }
+				try { obj = JSON.parse(await invoke('library_read', { at: at, name: f.name })); } catch { unreadable.push(f.name); continue; }
 				if (Array.isArray(obj) && obj.length === 1) obj = obj[0];
 				if (!obj || Array.isArray(obj) || !obj.data) continue; // not a single card (e.g. an "Export All" file)
 				meta = { key: String(obj.key || baseOf(f.name)), category: obj.category || '', updated: obj.updated || f.modified, thumb: obj.thumb || null };
@@ -208,7 +217,7 @@
 		try {
 			list = await IdbStore.all();
 			autosave = await IdbStore.getState('autosave');
-		} catch (e) { /* no IndexedDB data */ }
+		} catch { /* no IndexedDB data */ }
 		var moved = 0;
 		for (var i = 0; i < list.length; i++) {
 			var e = list[i];
@@ -418,7 +427,7 @@
 		(async function () {
 			for (var f = 0; f < files.length; f++) {
 				var items;
-				try { items = JSON.parse(await files[f].text()); } catch (e) { notify(files[f].name + ' is not a saved cards file.', 5); continue; }
+				try { items = JSON.parse(await files[f].text()); } catch { notify(files[f].name + ' is not a saved cards file.', 5); continue; }
 				if (!Array.isArray(items)) items = [items];
 				for (var i = 0; i < items.length; i++) {
 					var it = items[i];
@@ -436,14 +445,14 @@
 	// One-time migration of cards saved by the engine in localStorage.
 	window.migrateLocalStorageCards = async function () {
 		var keys;
-		try { keys = JSON.parse(localStorage.getItem('cardKeys') || '[]'); } catch (e) { keys = []; }
+		try { keys = JSON.parse(localStorage.getItem('cardKeys') || '[]'); } catch { keys = []; }
 		if (!keys.length) return;
 		for (var i = 0; i < keys.length; i++) {
 			try {
 				var data = JSON.parse(localStorage.getItem(keys[i]));
 				if (data) await saveCard({ key: keys[i], data: data });
 				localStorage.removeItem(keys[i]);
-			} catch (e) { /* skip broken entry */ }
+			} catch { /* skip broken entry */ }
 		}
 		localStorage.setItem('cardKeys', '[]');
 	};
