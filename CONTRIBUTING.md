@@ -1,0 +1,128 @@
+# Contributing
+
+Thanks for helping. Card Studio is maintained by its owner, who may decline a change that does not fit the app, however well it is made. Open an issue first for anything larger than a small fix.
+
+Read [docs/architecture.md](docs/architecture.md) (and its [known pitfalls](docs/architecture.md#known-pitfalls)) before changing an unfamiliar area. [AGENTS.md](AGENTS.md) holds the working rules for every change.
+
+## Branches and pull requests
+
+- `dev` is the integration branch: every pull request targets it, from a `claude/*` (or feature) branch. Nobody pushes to `dev` or `main` directly.
+- One pull request = one outcome, with a conventional title (`feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `refactor:`, `test:`, `perf:`, `style:`) and the body of the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
+- Pull requests are squash-merged; the head branch is deleted on merge.
+
+## Setup
+
+- Node 22 and npm.
+- Rust stable, and on Linux the Tauri system packages:
+
+```bash
+sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf rpm libfuse2
+```
+
+- Install the JavaScript dependencies (the Tauri CLI and the tools used by the scripts):
+
+```bash
+npm ci
+```
+
+## Running the app
+
+In a browser (the app falls back to browser storage, the native commands are absent):
+
+```bash
+npm run serve
+```
+
+Then open `http://127.0.0.1:8080`.
+
+The desktop app in development mode:
+
+```bash
+npx tauri dev
+```
+
+## Checks
+
+Rust, from `src-tauri/`:
+
+```bash
+cargo fmt --check
+```
+
+```bash
+cargo clippy --all-targets -- -D warnings
+```
+
+```bash
+cargo test --lib
+```
+
+Android-only Rust code:
+
+```bash
+rustup target add aarch64-linux-android
+```
+
+```bash
+cargo check --lib --target aarch64-linux-android
+```
+
+The Rust unit tests live next to the code (`#[cfg(test)]` modules of `src/lib.rs` and `src/library.rs`). They prove that file names are sanitized and checked, that the gallery files are written atomically (no temporary file left, overwrite in place), that hidden files are not listed, that the Android copy only adds missing or changed files, and that a file sent as JSON (base64 or byte array) is decoded.
+
+## What the CI runs
+
+The *Build apps* workflow (`.github/workflows/build.yml`) runs from the Actions tab (tick the systems) or on a `v*` tag, and builds:
+
+```bash
+npm ci
+```
+
+```bash
+npx tauri build
+```
+
+On Linux, Windows and macOS (Apple Silicon, `--target aarch64-apple-darwin`), and for Android:
+
+```bash
+npx tauri android build --apk --target aarch64
+```
+
+Given a tag (input *release* or a pushed `v*` tag), a final job publishes every file in one GitHub release.
+
+## Building for Android locally
+
+Android SDK and NDK (`NDK_HOME`), Java 21, the `aarch64-linux-android` Rust target, then:
+
+```bash
+npx tauri android build --apk --target aarch64
+```
+
+Never run `tauri android init`: `src-tauri/gen/android/` is versioned and holds hand-written code.
+
+## Updating frames and fonts
+
+Frames, packs and fonts come from mtgcardbuilder.com (needs Internet):
+
+```bash
+node scripts/import-site-frames.mjs
+```
+
+```bash
+node scripts/import-site-custom-frames.mjs
+```
+
+Then strip the font hinting that WebKit cannot render (needs `pip install fonttools`):
+
+```bash
+python3 scripts/fix-fonts.py
+```
+
+And the list of offline set symbols:
+
+```bash
+node scripts/build-data.mjs
+```
+
+## Reporting a bug
+
+Use the issue template and include the version shown at the bottom of the app. Leave out anything private.
