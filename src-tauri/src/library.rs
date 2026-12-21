@@ -56,7 +56,9 @@ fn check_name(name: &str) -> Result<&str, String> {
         || name == "."
         || name == ".."
         || name.starts_with('.')
-        || name.chars().any(|c| matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control());
+        || name.chars().any(|c| {
+            matches!(c, '/' | '\\' | ':' | '*' | '?' | '"' | '<' | '>' | '|') || c.is_control()
+        });
     if bad {
         Err(format!("invalid file name: {name}"))
     } else {
@@ -65,7 +67,12 @@ fn check_name(name: &str) -> Result<&str, String> {
 }
 
 fn check_state_key(key: &str) -> Result<&str, String> {
-    if !key.is_empty() && key.len() <= 64 && key.chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_') {
+    if !key.is_empty()
+        && key.len() <= 64
+        && key
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_')
+    {
         Ok(key)
     } else {
         Err(format!("invalid state key: {key}"))
@@ -87,7 +94,9 @@ fn dir_list(dir: &Path) -> Result<Vec<FileEntry>, String> {
         if !meta.is_file() {
             continue;
         }
-        let Some(name) = item.file_name().to_str().map(str::to_string) else { continue };
+        let Some(name) = item.file_name().to_str().map(str::to_string) else {
+            continue;
+        };
         if name.starts_with('.') {
             continue; // our temporary files, hidden files
         }
@@ -97,7 +106,11 @@ fn dir_list(dir: &Path) -> Result<Vec<FileEntry>, String> {
             .and_then(|t| t.duration_since(std::time::UNIX_EPOCH).ok())
             .map(|d| d.as_millis() as u64)
             .unwrap_or(0);
-        out.push(FileEntry { name, size: meta.len(), modified });
+        out.push(FileEntry {
+            name,
+            size: meta.len(),
+            modified,
+        });
     }
     out.sort_by(|a, b| a.name.cmp(&b.name));
     Ok(out)
@@ -113,7 +126,10 @@ fn dir_read(dir: &Path, name: &str) -> Result<Vec<u8>, String> {
 fn write_atomic(path: &Path, bytes: &[u8]) -> Result<(), String> {
     let dir = path.parent().ok_or("no parent folder")?;
     fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
-    let file_name = path.file_name().and_then(|n| n.to_str()).ok_or("bad file name")?;
+    let file_name = path
+        .file_name()
+        .and_then(|n| n.to_str())
+        .ok_or("bad file name")?;
     let tmp = dir.join(format!(".{file_name}.tmp"));
     let result = (|| {
         let mut file = fs::File::create(&tmp)?;
@@ -158,7 +174,11 @@ struct Config {
 }
 
 fn config_path<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
-    Ok(app.path().app_config_dir().map_err(|e| e.to_string())?.join("library.json"))
+    Ok(app
+        .path()
+        .app_config_dir()
+        .map_err(|e| e.to_string())?
+        .join("library.json"))
 }
 
 fn read_config<R: Runtime>(app: &AppHandle<R>) -> Config {
@@ -175,7 +195,11 @@ fn write_config<R: Runtime>(app: &AppHandle<R>, config: &Config) -> Result<(), S
 }
 
 fn state_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
-    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("state"))
+    Ok(app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("state"))
 }
 
 // ---------------------------------------------------------------------------
@@ -199,7 +223,11 @@ fn default_dir<R: Runtime>(app: &AppHandle<R>) -> Result<PathBuf, String> {
     if let Ok(docs) = app.path().document_dir() {
         return Ok(docs.join("Card Studio"));
     }
-    Ok(app.path().app_data_dir().map_err(|e| e.to_string())?.join("gallery"))
+    Ok(app
+        .path()
+        .app_data_dir()
+        .map_err(|e| e.to_string())?
+        .join("gallery"))
 }
 
 fn place<R: Runtime>(app: &AppHandle<R>, token: &str) -> Result<Place, String> {
@@ -229,8 +257,17 @@ fn default_location<R: Runtime>(app: &AppHandle<R>, lost: bool) -> Result<Locati
     #[cfg(not(target_os = "android"))]
     let label = default_dir(app)?.display().to_string();
     let backup = backup_dir_for(DEFAULT_TOKEN).map(|_| BACKUP_LABEL.to_string());
-    let backup_error = backup.as_ref().and_then(|_| BACKUP_ERROR.lock().ok().and_then(|e| e.clone()));
-    Ok(Location { token: DEFAULT_TOKEN.into(), label, custom: false, lost, backup, backup_error })
+    let backup_error = backup
+        .as_ref()
+        .and_then(|_| BACKUP_ERROR.lock().ok().and_then(|e| e.clone()));
+    Ok(Location {
+        token: DEFAULT_TOKEN.into(),
+        label,
+        custom: false,
+        lost,
+        backup,
+        backup_error,
+    })
 }
 
 // ---------------------------------------------------------------------------
@@ -269,8 +306,11 @@ fn is_library_file(name: &str) -> bool {
 /// Copies to `backup` the card files of `primary` it does not have yet (or
 /// has with another size). Never deletes anything there.
 fn sync_backup(primary: &Path, backup: &Path) -> Result<u32, String> {
-    let there: std::collections::HashMap<String, u64> =
-        dir_list(backup).unwrap_or_default().into_iter().map(|f| (f.name, f.size)).collect();
+    let there: std::collections::HashMap<String, u64> = dir_list(backup)
+        .unwrap_or_default()
+        .into_iter()
+        .map(|f| (f.name, f.size))
+        .collect();
     let mut copied = 0;
     for file in dir_list(primary)? {
         if !is_library_file(&file.name) || there.get(&file.name) == Some(&file.size) {
@@ -330,10 +370,19 @@ mod android {
 
     impl<'a> Args<'a> {
         pub fn tree(tree: &'a str) -> Self {
-            Self { tree: Some(tree), name: None, text: None, base64: None, as_base64: false }
+            Self {
+                tree: Some(tree),
+                name: None,
+                text: None,
+                base64: None,
+                as_base64: false,
+            }
         }
         pub fn file(tree: &'a str, name: &'a str) -> Self {
-            Self { name: Some(name), ..Self::tree(tree) }
+            Self {
+                name: Some(name),
+                ..Self::tree(tree)
+            }
         }
     }
 
@@ -342,8 +391,14 @@ mod android {
         command: &str,
         args: Args<'_>,
     ) -> Result<T, String> {
-        let library = app.try_state::<Library<R>>().ok_or("folder access is not ready")?;
-        library.0.run_mobile_plugin_async(command, args).await.map_err(|e| e.to_string())
+        let library = app
+            .try_state::<Library<R>>()
+            .ok_or("folder access is not ready")?;
+        library
+            .0
+            .run_mobile_plugin_async(command, args)
+            .await
+            .map_err(|e| e.to_string())
     }
 }
 
@@ -353,7 +408,8 @@ pub fn plugin<R: Runtime>() -> tauri::plugin::TauriPlugin<R> {
         .setup(|_app, _api| {
             #[cfg(target_os = "android")]
             {
-                let handle = _api.register_android_plugin("app.cardstudio.offline", "LibraryPlugin")?;
+                let handle =
+                    _api.register_android_plugin("app.cardstudio.offline", "LibraryPlugin")?;
                 _app.manage(android::Library(handle));
             }
             Ok(())
@@ -366,12 +422,27 @@ async fn current_location<R: Runtime>(app: &AppHandle<R>) -> Result<Location, St
         return default_location(app, false);
     };
     match place(app, &token) {
-        Ok(Place::Dir(path)) => Ok(Location { label: path.display().to_string(), token, custom: true, lost: false, backup: None, backup_error: None }),
+        Ok(Place::Dir(path)) => Ok(Location {
+            label: path.display().to_string(),
+            token,
+            custom: true,
+            lost: false,
+            backup: None,
+            backup_error: None,
+        }),
         #[cfg(target_os = "android")]
         Ok(Place::Tree(tree)) => {
-            let described: android::Described = android::call(app, "describe", android::Args::tree(&tree)).await?;
+            let described: android::Described =
+                android::call(app, "describe", android::Args::tree(&tree)).await?;
             if described.ok {
-                Ok(Location { label: described.name.unwrap_or_else(|| "Chosen folder".into()), token, custom: true, lost: false, backup: None, backup_error: None })
+                Ok(Location {
+                    label: described.name.unwrap_or_else(|| "Chosen folder".into()),
+                    token,
+                    custom: true,
+                    lost: false,
+                    backup: None,
+                    backup_error: None,
+                })
             } else {
                 default_location(app, true)
             }
@@ -380,7 +451,10 @@ async fn current_location<R: Runtime>(app: &AppHandle<R>) -> Result<Location, St
     }
 }
 
-async fn resolve_at<R: Runtime>(app: &AppHandle<R>, at: Option<String>) -> Result<(Place, String), String> {
+async fn resolve_at<R: Runtime>(
+    app: &AppHandle<R>,
+    at: Option<String>,
+) -> Result<(Place, String), String> {
     let token = match at {
         Some(token) => token,
         None => current_location(app).await?.token,
@@ -431,7 +505,14 @@ pub async fn library_pick<R: Runtime>(app: AppHandle<R>) -> Result<Option<Locati
         // fail now rather than on the first save
         dir_write(&path, "card-studio-write-test.tmp", b"ok")?;
         dir_delete(&path, "card-studio-write-test.tmp")?;
-        Ok(Some(Location { label: path.display().to_string(), token: path.display().to_string(), custom: true, lost: false, backup: None, backup_error: None }))
+        Ok(Some(Location {
+            label: path.display().to_string(),
+            token: path.display().to_string(),
+            custom: true,
+            lost: false,
+            backup: None,
+            backup_error: None,
+        }))
     }
 }
 
@@ -440,24 +521,33 @@ pub async fn library_pick<R: Runtime>(app: AppHandle<R>) -> Result<Option<Locati
 #[tauri::command]
 pub async fn library_use<R: Runtime>(app: AppHandle<R>, token: String) -> Result<Location, String> {
     place(&app, &token)?;
-    let location = if token == DEFAULT_TOKEN { None } else { Some(token) };
+    let location = if token == DEFAULT_TOKEN {
+        None
+    } else {
+        Some(token)
+    };
     #[cfg(target_os = "android")]
     {
         // keep the permission of the folder in use only
         let keep = location.clone().unwrap_or_default();
-        let _: serde_json::Value = android::call(&app, "keepOnly", android::Args::tree(&keep)).await?;
+        let _: serde_json::Value =
+            android::call(&app, "keepOnly", android::Args::tree(&keep)).await?;
     }
     write_config(&app, &Config { location })?;
     current_location(&app).await
 }
 
 #[tauri::command]
-pub async fn library_list<R: Runtime>(app: AppHandle<R>, at: Option<String>) -> Result<Vec<FileEntry>, String> {
+pub async fn library_list<R: Runtime>(
+    app: AppHandle<R>,
+    at: Option<String>,
+) -> Result<Vec<FileEntry>, String> {
     match resolve_at(&app, at).await?.0 {
         Place::Dir(dir) => dir_list(&dir),
         #[cfg(target_os = "android")]
         Place::Tree(tree) => {
-            let listed: android::Listed = android::call(&app, "list", android::Args::tree(&tree)).await?;
+            let listed: android::Listed =
+                android::call(&app, "list", android::Args::tree(&tree)).await?;
             Ok(listed.files)
         }
     }
@@ -485,9 +575,14 @@ pub async fn library_read<R: Runtime>(
         }
         #[cfg(target_os = "android")]
         Place::Tree(tree) => {
-            let args = android::Args { as_base64, ..android::Args::file(&tree, &name) };
+            let args = android::Args {
+                as_base64,
+                ..android::Args::file(&tree, &name)
+            };
             let read: android::Read = android::call(&app, "read", args).await?;
-            read.text.or(read.base64).ok_or_else(|| format!("{name}: empty answer"))
+            read.text
+                .or(read.base64)
+                .ok_or_else(|| format!("{name}: empty answer"))
         }
     }
 }
@@ -521,7 +616,11 @@ pub async fn library_write<R: Runtime>(
         }
         #[cfg(target_os = "android")]
         Place::Tree(tree) => {
-            let args = android::Args { text: text.as_deref(), base64: base64.as_deref(), ..android::Args::file(&tree, &name) };
+            let args = android::Args {
+                text: text.as_deref(),
+                base64: base64.as_deref(),
+                ..android::Args::file(&tree, &name)
+            };
             let _: serde_json::Value = android::call(&app, "write", args).await?;
             Ok(())
         }
@@ -529,7 +628,11 @@ pub async fn library_write<R: Runtime>(
 }
 
 #[tauri::command]
-pub async fn library_delete<R: Runtime>(app: AppHandle<R>, at: Option<String>, name: String) -> Result<(), String> {
+pub async fn library_delete<R: Runtime>(
+    app: AppHandle<R>,
+    at: Option<String>,
+    name: String,
+) -> Result<(), String> {
     check_name(&name)?;
     let (target, token) = resolve_at(&app, at).await?;
     match target {
@@ -542,7 +645,8 @@ pub async fn library_delete<R: Runtime>(app: AppHandle<R>, at: Option<String>, n
         }
         #[cfg(target_os = "android")]
         Place::Tree(tree) => {
-            let _: serde_json::Value = android::call(&app, "delete", android::Args::file(&tree, &name)).await?;
+            let _: serde_json::Value =
+                android::call(&app, "delete", android::Args::file(&tree, &name)).await?;
             Ok(())
         }
     }
@@ -563,7 +667,10 @@ pub async fn library_backup_sync<R: Runtime>(app: AppHandle<R>) -> Result<u32, S
 
 /// Small app settings kept in the private data folder.
 #[tauri::command]
-pub async fn state_get<R: Runtime>(app: AppHandle<R>, key: String) -> Result<Option<String>, String> {
+pub async fn state_get<R: Runtime>(
+    app: AppHandle<R>,
+    key: String,
+) -> Result<Option<String>, String> {
     let dir = state_dir(&app)?;
     let name = format!("{}.json", check_state_key(&key)?);
     match fs::read(dir.join(&name)) {
@@ -575,7 +682,11 @@ pub async fn state_get<R: Runtime>(app: AppHandle<R>, key: String) -> Result<Opt
 
 /// Saves a setting; `value` none deletes it.
 #[tauri::command]
-pub async fn state_set<R: Runtime>(app: AppHandle<R>, key: String, value: Option<String>) -> Result<(), String> {
+pub async fn state_set<R: Runtime>(
+    app: AppHandle<R>,
+    key: String,
+    value: Option<String>,
+) -> Result<(), String> {
     let dir = state_dir(&app)?;
     let name = format!("{}.json", check_state_key(&key)?);
     match value {
@@ -589,7 +700,8 @@ mod tests {
     use super::*;
 
     fn temp_dir(tag: &str) -> PathBuf {
-        let dir = std::env::temp_dir().join(format!("card-studio-library-{tag}-{}", std::process::id()));
+        let dir =
+            std::env::temp_dir().join(format!("card-studio-library-{tag}-{}", std::process::id()));
         let _ = fs::remove_dir_all(&dir);
         dir
     }
@@ -598,7 +710,9 @@ mod tests {
     fn names() {
         assert!(check_name("Ember Wyrm.cardconjurer").is_ok());
         assert!(check_name("Heisho, Shell of the World (2).jpg").is_ok());
-        for bad in ["", ".", "..", "../x", "a/b", "a\\b", ".hidden", "c:x", "a\u{0}b"] {
+        for bad in [
+            "", ".", "..", "../x", "a/b", "a\\b", ".hidden", "c:x", "a\u{0}b",
+        ] {
             assert!(check_name(bad).is_err(), "{bad:?}");
         }
         assert!(check_state_key("autosave").is_ok());
@@ -613,9 +727,16 @@ mod tests {
         dir_write(&dir, "b.cardconjurer", b"{\"key\":\"b\"}").unwrap();
         dir_write(&dir, "a.jpg", &[0xff, 0xd8, 0xff]).unwrap();
         dir_write(&dir, "b.cardconjurer", b"{\"key\":\"b2\"}").unwrap(); // overwrite
-        let names: Vec<String> = dir_list(&dir).unwrap().into_iter().map(|f| f.name).collect();
+        let names: Vec<String> = dir_list(&dir)
+            .unwrap()
+            .into_iter()
+            .map(|f| f.name)
+            .collect();
         assert_eq!(names, vec!["a.jpg", "b.cardconjurer"]); // no temporary file left
-        assert_eq!(dir_read(&dir, "b.cardconjurer").unwrap(), b"{\"key\":\"b2\"}");
+        assert_eq!(
+            dir_read(&dir, "b.cardconjurer").unwrap(),
+            b"{\"key\":\"b2\"}"
+        );
         let listed = dir_list(&dir).unwrap();
         assert_eq!(listed[1].size, 12);
         assert!(listed[1].modified > 0);
@@ -638,8 +759,15 @@ mod tests {
         dir_write(&primary, "A.cardconjurer", b"{\"key\":\"A\",\"v\":2}").unwrap();
         dir_write(&backup, "Old.cardconjurer", b"{}").unwrap(); // only in the backup: kept
         assert_eq!(sync_backup(&primary, &backup).unwrap(), 1);
-        assert_eq!(dir_read(&backup, "A.cardconjurer").unwrap(), b"{\"key\":\"A\",\"v\":2}");
-        let names: Vec<String> = dir_list(&backup).unwrap().into_iter().map(|f| f.name).collect();
+        assert_eq!(
+            dir_read(&backup, "A.cardconjurer").unwrap(),
+            b"{\"key\":\"A\",\"v\":2}"
+        );
+        let names: Vec<String> = dir_list(&backup)
+            .unwrap()
+            .into_iter()
+            .map(|f| f.name)
+            .collect();
         assert_eq!(names, vec!["A.cardconjurer", "A.jpg", "Old.cardconjurer"]);
         fs::remove_dir_all(&primary).unwrap();
         fs::remove_dir_all(&backup).unwrap();
@@ -652,7 +780,11 @@ mod tests {
         fs::write(dir.join(".x.cardconjurer.tmp"), b"half").unwrap();
         fs::create_dir_all(dir.join("sub")).unwrap();
         dir_write(&dir, "x.cardconjurer", b"{}").unwrap();
-        let names: Vec<String> = dir_list(&dir).unwrap().into_iter().map(|f| f.name).collect();
+        let names: Vec<String> = dir_list(&dir)
+            .unwrap()
+            .into_iter()
+            .map(|f| f.name)
+            .collect();
         assert_eq!(names, vec!["x.cardconjurer"]);
         fs::remove_dir_all(&dir).unwrap();
     }

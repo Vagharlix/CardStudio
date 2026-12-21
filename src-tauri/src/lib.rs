@@ -113,7 +113,11 @@ fn bytes_from_json(value: &serde_json::Value) -> Result<Vec<u8>, String> {
             .map_err(|e| format!("invalid file data: {e}")),
         serde_json::Value::Array(items) => items
             .iter()
-            .map(|v| v.as_u64().and_then(|n| u8::try_from(n).ok()).ok_or_else(|| "invalid file data".to_string()))
+            .map(|v| {
+                v.as_u64()
+                    .and_then(|n| u8::try_from(n).ok())
+                    .ok_or_else(|| "invalid file data".to_string())
+            })
             .collect(),
         _ => Err("missing file data".into()),
     }
@@ -128,7 +132,8 @@ async fn save_file(app: AppHandle, request: Request<'_>) -> Result<Option<String
         .get("x-file-name")
         .and_then(|v| v.to_str().ok())
         .unwrap_or("card.png");
-    let name = sanitize_file_name(&percent_encoding::percent_decode_str(raw_name).decode_utf8_lossy());
+    let name =
+        sanitize_file_name(&percent_encoding::percent_decode_str(raw_name).decode_utf8_lossy());
     match request.body() {
         InvokeBody::Raw(bytes) => write_file(&app, &name, bytes),
         InvokeBody::Json(value) => write_file(&app, &name, &bytes_from_json(value)?),
@@ -142,7 +147,9 @@ fn open_url(app: AppHandle, url: String) -> Result<(), String> {
     if !(url.starts_with("https://") || url.starts_with("http://")) {
         return Err("only http(s) links can be opened".into());
     }
-    app.opener().open_url(url, None::<&str>).map_err(|e| e.to_string())
+    app.opener()
+        .open_url(url, None::<&str>)
+        .map_err(|e| e.to_string())
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -183,7 +190,10 @@ mod tests {
     #[test]
     fn decodes_json_bodies() {
         use serde_json::json;
-        assert_eq!(bytes_from_json(&json!({"data": "iVBORw0KGgo="})).unwrap(), b"\x89PNG\r\n\x1a\n");
+        assert_eq!(
+            bytes_from_json(&json!({"data": "iVBORw0KGgo="})).unwrap(),
+            b"\x89PNG\r\n\x1a\n"
+        );
         assert_eq!(bytes_from_json(&json!("aGk=")).unwrap(), b"hi");
         assert_eq!(bytes_from_json(&json!([104, 105])).unwrap(), b"hi");
         assert!(bytes_from_json(&json!([104, 300])).is_err());
