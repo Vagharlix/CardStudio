@@ -12,7 +12,7 @@ Read [docs/architecture.md](docs/architecture.md) (and its [known pitfalls](docs
 
 ## Setup
 
-- Node 22 and npm.
+- Node (the version in `.node-version`) and npm.
 - Rust stable, and on Linux the Tauri system packages:
 
 ```bash
@@ -70,6 +70,14 @@ cargo check --lib --target aarch64-linux-android
 The Rust unit tests live next to the code (`#[cfg(test)]` modules of `src/lib.rs` and `src/library.rs`). They prove that file names are sanitized and checked, that the gallery files are written atomically (no temporary file left, overwrite in place), that hidden files are not listed, that the Android copy only adds missing or changed files, and that a file sent as JSON (base64 or byte array) is decoded.
 
 ## What the CI runs
+
+The *Issue template* workflow runs on pull requests that change the issue bot, its template or `.node-version`:
+
+```bash
+node --test .github/scripts/*.test.mjs
+```
+
+The tests prove that the template declares exactly the sections the bot checks, that the unfilled template (comments only) is refused, that a filled issue passes, that an issue missing a section is commented on and closed, and that the owner's and collaborators' issues are never closed. On every new issue, the same workflow closes it when a section is missing or empty.
 
 The *Build apps* workflow (`.github/workflows/build.yml`) runs from the Actions tab (tick the systems) or on a `v*` tag, and builds:
 
