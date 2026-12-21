@@ -79,9 +79,17 @@
 	}
 	// File name for a card: its name, made safe for every file system, and
 	// not already used by another card (case-insensitive, like Windows/Android).
+	// retire espaces et points en début et en fin, en temps linéaire (une
+	// expression « [\s.]+$ » revient en arrière sur un long nom)
+	function trimDotsAndSpaces(text) {
+		var start = 0, end = text.length;
+		while (start < end && /[\s.]/.test(text[start])) start++;
+		while (end > start && /[\s.]/.test(text[end - 1])) end--;
+		return text.slice(start, end);
+	}
 	function fileBaseFor(key) {
 		// eslint-disable-next-line no-control-regex -- les caractères de contrôle sont interdits dans un nom de fichier
-		var base = String(key).replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_').replace(/^[\s.]+|[\s.]+$/g, '').slice(0, 150) || 'card';
+		var base = trimDotsAndSpaces(String(key).replace(/[/\\:*?"<>|\u0000-\u001f]/g, '_')).slice(0, 150) || 'card';
 		var taken = {};
 		Object.keys(lib.cards).forEach(function (k) { taken[baseOf(lib.cards[k].file).toLowerCase()] = true; });
 		var name = base, n = 2;
