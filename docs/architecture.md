@@ -49,6 +49,7 @@ The engine works through global functions. The app changes its behavior by repla
 | `ui/render.js` | `drawCard`, `drawTextBuffer`, `loadScript`, `bottomInfoEdited`, `loadBottomInfo`, `toggleCardBackgroundColor`, `downloadCard` | one redraw per frame, script loading tracked, legal lines, export with the rotation |
 | `ui/text.js` | `loadTextOptions` | remembers where the frame placed each text, for *Reset position* |
 | `ui/site-frames.js` | `loadFramePack` | site custom frames appended to packs |
+| `ui/watermarks.js` | `getSetSymbolWatermark` | only the app's own SVG files are inserted in the page to be cropped; another address is loaded as an image |
 | `ui/phone.js` | `toggleCreatorTabs` | drag target and scrolling follow the open tab |
 
 ## Gallery and settings
