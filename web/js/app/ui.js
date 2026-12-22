@@ -1187,9 +1187,6 @@
 		var view = (location.hash || '').replace('#', '');
 		if (view === 'gallery' || view === 'print') showView(view);
 		document.documentElement.classList.add('ready');
-		if (!window.isApp && 'serviceWorker' in navigator && /^https?:$/.test(location.protocol) && location.hostname !== '127.0.0.1') {
-			navigator.serviceWorker.register('/sw.js').catch(function () {});
-		}
 	}
 	init();
 })();

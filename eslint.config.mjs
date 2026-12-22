@@ -31,7 +31,7 @@ export default [
   { ignores: ['web/js/*.js', 'web/js/frames/**', 'web/js/app/generated.js', 'web/js/app/custom-frames.js', 'src-tauri/**', 'node_modules/**'] },
   js.configs.recommended,
   {
-    files: ['web/js/app/**/*.js', 'web/sw.js'],
+    files: ['web/js/app/**/*.js'],
     languageOptions: {
       sourceType: 'script',
       globals: { ...globals.browser, ...declare(ENGINE_READ, 'readonly'), ...declare(ENGINE_WRITE, 'writable'), ...declare(APP, 'readonly'), ...declare(APP_WRITE, 'writable') },

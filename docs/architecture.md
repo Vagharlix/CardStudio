@@ -20,7 +20,6 @@ web/                     the app, served as is (no build step)
   js/main-1.js, frameSearch.js, qrious.min.js   engine helpers (imported)
   js/frames/             group, pack, version and mana symbol scripts (imported)
   img/, fonts/           frame images (WebP), symbols, watermarks, card fonts (imported)
-  sw.js, manifest.webmanifest   browser-only offline cache (never active in the apps)
 src-tauri/
   src/lib.rs             Tauri builder, save_file, open_url
   src/library.rs         gallery files, chosen folder, settings, Android copy
@@ -87,5 +86,4 @@ The frame images are embedded in the native binary, so each extra architecture w
 - **Webview storage is not durable on Android**: IndexedDB writes were lost when the app was closed ([incident](history/GALLERY-LOSS-RCA.md)). Anything that must survive goes through the native file commands.
 - **`gen/android` is hand-maintained**: `tauri android init` would overwrite `LibraryPlugin.kt`, the launcher icons and the signing setup.
 - **Android-only Rust code** is not compiled by a desktop `cargo check`; check it with `--target aarch64-linux-android`.
-- **Service worker cache name**: `web/sw.js` caches files by name; bump `CACHE` when a cached file changes, or a browser keeps the old one.
 - **Large packages**: about 450 MB of frame images are embedded, so packages weigh 440 to 520 MB. Android may report a failed install while the update did install; the version in the footer tells which one runs.
