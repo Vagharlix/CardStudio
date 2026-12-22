@@ -2,6 +2,8 @@ name: Checks
 
 # Vérifications rapides de chaque PR et de dev, sans construire les applis :
 # - checks : ESLint sur le code de l'appli, les scripts et le bot des issues ;
+# - e2e : tests de bout en bout (Playwright, Chromium) sur l'appli servie
+#   telle quelle, commandes natives remplacées (tests/e2e/README.md) ;
 # - rust : format, clippy (avertissements = erreurs, bureau et Android) et
 #   tests de la crate (bibliothèques système de Tauri nécessaires).
 on:
@@ -36,6 +38,29 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+  e2e:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Install JS deps
+        run: npm ci --ignore-scripts
+
+      # le Chromium de la version de Playwright du lockfile, et ses bibliothèques
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: npm run test:e2e
 
   rust:
     runs-on: ubuntu-22.04
