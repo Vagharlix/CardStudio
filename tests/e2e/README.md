@@ -24,7 +24,7 @@ Every test fails on a page error.
 
 | Suite | What it proves |
 | --- | --- |
-| `gallery.spec.mjs` | A saved card is still there after a restart with the webview storage cleared ([incident](../../docs/history/GALLERY-LOSS-RCA.md)). Editing a saved card and saving it under the same name overwrites its two files, without a duplicate. Cards of an earlier version (IndexedDB) move into files once, and a deleted one does not come back. Deleting removes the card file and its image. *Change folder* copies the cards to the new folder and shows the cards already there. *Import File* takes several files at once and shows them right away. |
+| `gallery.spec.mjs` | A saved card is still there after a restart with the webview storage cleared ([incident](../../docs/history/GALLERY-LOSS-RCA.md)). Editing a saved card and saving it under the same name overwrites its two files, without a duplicate. Cards of an earlier version (IndexedDB) move into files once, and a deleted one does not come back. Deleting removes the card file and its image. *Change folder* copies the cards to the new folder and shows the cards already there. *Import File* takes several files at once, shows them right away, and keeps going when one card cannot be written. |
 | `files.spec.mjs` | The card image and *Export All* reach the native side intact: as bytes on the desktop, as base64 on Android ([incident](../../docs/history/ANDROID-SAVE-RCA.md)). |
 | `editor.spec.mjs` | A frame pack loads, its frame goes on the card and the card renders. |
 | `phone.spec.mjs` | Every button of a dialog stays inside the screen, at phone and desktop widths. |
