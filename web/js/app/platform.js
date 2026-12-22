@@ -8,6 +8,21 @@
 	// array of numbers (huge, slow). Send them as base64 text there instead.
 	var isAndroid = /Android/i.test(navigator.userAgent);
 
+	// Le moteur affiche ses notifications en HTML, or elles citent des noms de
+	// cartes et de fichiers venus d'ailleurs : les afficher comme du texte.
+	var engineNotify = window.notify;
+	window.notify = function (message, seconds) {
+		engineNotify('', seconds);
+		document.querySelector('.notification-container').lastElementChild.querySelector('h4').textContent = message;
+	};
+	// Seul message du moteur écrit en HTML (un lien) : le remplacer par du texte.
+	setSymbol.onerror = function () {
+		if (this.src.includes('gatherer.wizards.com')) {
+			notify('Loading the set symbol from Gatherer failed. Check that it exists: ' + this.src, 10);
+		}
+		if (!this.src.includes('/img/blank.png')) this.src = '/img/blank.png';
+	};
+
 	function blobFromHref(href) {
 		return fetch(href).then(function (r) { return r.blob(); });
 	}
