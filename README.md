@@ -166,7 +166,6 @@ The assets are AI-generated. If you are an artist and want to contribute to open
 
 ## Credits
 
-- Inspired by **[mtgcardbuilder.com](https://mtgcardbuilder.com)**.
 - Built with **[Tauri](https://tauri.app)**.
 
 ---
