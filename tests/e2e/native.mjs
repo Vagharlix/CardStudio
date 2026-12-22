@@ -141,7 +141,6 @@ export const test = base.extend({
       const context = await browser.newContext({
         baseURL,
         viewport,
-        serviceWorkers: 'block',
         ...(android ? { userAgent: ANDROID_UA, isMobile: true, hasTouch: true } : {}),
       })
       contexts.push(context)

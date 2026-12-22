@@ -22,7 +22,7 @@ Merging `docs/releases/X.Y.Z.md` into `dev`, with the version bump, publishes `v
 
 ## 3. Bump the version
 
-The same `X.Y.Z` in `package.json`, `package-lock.json` (its two `version` fields of the root package), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`; bump the cache name `CACHE` in `web/sw.js`.
+The same `X.Y.Z` in `package.json`, `package-lock.json` (its two `version` fields of the root package), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`.
 
 Check: `grep -rn '"version"' package.json src-tauri/tauri.conf.json`, `grep -n '^version' src-tauri/Cargo.toml`, `grep -n -A1 'name = "card-studio"' src-tauri/Cargo.lock`.
 
