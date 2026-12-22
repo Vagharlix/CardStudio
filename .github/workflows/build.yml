@@ -178,12 +178,13 @@ jobs:
           workspaces: src-tauri
           key: release-${{ matrix.name }}
 
+      # le CLI Tauri n'a besoin d'aucun script d'installation (binaire en dépendance optionnelle)
       - name: Install JS deps
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # la version du tag (une pré-release « -beta.1 » n'est pas dans tauri.conf.json)
       - name: Build
-        run: npx tauri build ${{ matrix.args }} --config "{\"version\":\"$VERSION\"}"
+        run: node_modules/.bin/tauri build ${{ matrix.args }} --config "{\"version\":\"$VERSION\"}"
 
       - name: Collect files
         run: |
@@ -245,8 +246,9 @@ jobs:
           workspaces: src-tauri
           key: release-android
 
+      # le CLI Tauri n'a besoin d'aucun script d'installation (binaire en dépendance optionnelle)
       - name: Install JS deps
-        run: npm ci
+        run: npm ci --ignore-scripts
 
       # La clé de signature vit dans les secrets du dépôt (Settings > Secrets
       # and variables > Actions) : ANDROID_KEYSTORE_BASE64 (base64 de
@@ -275,7 +277,7 @@ jobs:
           printf "storeFile=card-studio.jks\nstorePassword=%s\nkeyAlias=card-studio\nkeyPassword=%s\n" "$PASS" "$PASS" > signing.properties
 
       - name: Build APK
-        run: npx tauri android build --apk --target aarch64 --config "{\"version\":\"$VERSION\"}"
+        run: node_modules/.bin/tauri android build --apk --target aarch64 --config "{\"version\":\"$VERSION\"}"
 
       # la clé et son mot de passe ne restent pas sur le runner, même si la construction échoue
       - name: Remove signing key
