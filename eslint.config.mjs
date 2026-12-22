@@ -11,7 +11,7 @@ const ENGINE_READ = [
   'addFrame', 'artEdited', 'artistEdited', 'availableFrames', 'bottomInfoCanvas', 'bottomInfoContext',
   'canvasList', 'cardCanvas', 'drawFrames', 'drawText', 'getCardName', 'getSetSymbolWatermark', 'notify',
   'previewCanvas', 'previewContext', 'scaleHeight', 'scaleWidth', 'scaleX', 'scaleY', 'serialInfoEdited',
-  'setSymbolEdited', 'sizeCanvas', 'textEdited', 'uploadArt', 'uploadSetSymbol', 'uploadWatermark',
+  'setSymbol', 'setSymbolEdited', 'sizeCanvas', 'textEdited', 'uploadArt', 'uploadSetSymbol', 'uploadWatermark',
   'watermarkEdited', 'writeText',
 ]
 // états du moteur que l'appli réécrit, toujours par window.<nom>
@@ -49,7 +49,7 @@ export default [
     files: ['tests/**/*.mjs'],
     languageOptions: {
       sourceType: 'module',
-      globals: { ...globals.node, ...globals.browser, ...declare(['availableFrames', 'card', 'pendingScripts', 'previewCanvas', 'previewContext'], 'readonly') },
+      globals: { ...globals.node, ...globals.browser, ...declare(['availableFrames', 'card', 'loadScript', 'pendingScripts', 'previewCanvas', 'previewContext', 'uploadSetSymbol'], 'readonly') },
     },
   },
 ]
