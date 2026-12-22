@@ -133,7 +133,7 @@ node --test .github/scripts/*.test.mjs
 
 The tests prove that the template declares exactly the sections the bot checks, that the unfilled template (comments only) is refused, that a filled issue passes, that an issue missing a section is commented on and closed, and that the owner's and collaborators' issues are never closed. On every new issue, the same workflow closes it when a section is missing or empty.
 
-The *Build apps* workflow (`.github/workflows/build.yml`) runs from the Actions tab (tick the systems) or on a `v*` tag, and builds:
+The *Build apps* workflow (`.github/workflows/build.yml`) builds the apps on the pull requests that change it, from the Actions tab (tick the systems), and for a release (see [Publishing a release](#publishing-a-release)):
 
 ```bash
 npm ci
@@ -149,7 +149,18 @@ On Linux, Windows and macOS (Apple Silicon, `--target aarch64-apple-darwin`), an
 npx tauri android build --apk --target aarch64
 ```
 
-Given a tag (input *release* or a pushed `v*` tag), a final job publishes every file in one GitHub release.
+A final job publishes every file in one GitHub release.
+
+## Publishing a release
+
+A release is published by merging its notes into `dev`:
+
+1. Move the lines of `docs/releases/unreleased.md` into a new `docs/releases/X.Y.Z.md` (`## Card Studio X.Y.Z`, then `### Added`, `### Changed`, `### Fixed`), and empty the sections of `unreleased.md`.
+2. Set the version `X.Y.Z` in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`, and bump the cache name in `web/sw.js`.
+3. Open the pull request into `dev`. Once it is merged, *Build apps* builds every system and publishes the release `vX.Y.Z`, with the notes and `.github/release-install.md` as its text.
+4. Check every file of the release (one per system) and its size.
+
+A pre-release (`v1.5.0-beta.1`) is published from the Actions tab: *Build apps*, *Run workflow*, the tag in *release*. Its notes file is `docs/releases/1.5.0-beta.1.md`.
 
 ## Building for Android locally
 
