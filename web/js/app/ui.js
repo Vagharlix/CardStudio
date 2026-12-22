@@ -1003,6 +1003,7 @@
 		list.forEach(function (e) {
 			var div = document.createElement('div');
 			div.className = 'gallery-card';
+			div.dataset.card = e.key;
 			var img = document.createElement('img');
 			img.alt = e.key;
 			img.src = e.thumb || '/img/blank.png';
@@ -1014,7 +1015,7 @@
 			meta.textContent = (e.category ? e.category + ' · ' : '') + (e.updated ? new Date(e.updated).toLocaleDateString() : '') + (e.thumb ? '' : ' · open & save to render');
 			var row = document.createElement('div');
 			row.className = 'row';
-			row.innerHTML = '<button class="input btn-red">Edit</button><button class="input btn-red">Image</button><button class="input btn-red">Delete</button>';
+			row.innerHTML = '<button class="input btn-red" data-action="edit">Edit</button><button class="input btn-red" data-action="image">Image</button><button class="input btn-red" data-action="delete">Delete</button>';
 			var btns = row.querySelectorAll('button');
 			btns[0].onclick = function () { openFromGallery(e.key); };
 			btns[1].disabled = !(e.image || e.hasImage);
