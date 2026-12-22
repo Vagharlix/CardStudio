@@ -55,9 +55,10 @@ jobs:
       - name: Install JS deps
         run: npm ci --ignore-scripts
 
-      # le Chromium de la version de Playwright du lockfile, et ses bibliothèques
+      # le Chromium de la version de Playwright du lockfile, et ses bibliothèques,
+      # par le binaire installé par npm ci (npx pourrait télécharger un paquet)
       - name: Install Chromium
-        run: npx playwright install --with-deps chromium
+        run: node_modules/.bin/playwright install --with-deps chromium
 
       - name: End-to-end tests
         run: npm run test:e2e

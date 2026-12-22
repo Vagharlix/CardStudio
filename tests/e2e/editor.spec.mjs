@@ -15,11 +15,14 @@ test('a frame pack loads, its frame goes on the card and the card renders', asyn
   await expect.poll(frames).toBeGreaterThan(before)
 
   // la carte affichée n'est pas vide : des pixels opaques au centre
-  await expect.poll(() => page.evaluate(() => {
+  const opaquePixels = () => page.evaluate(() => {
     const { width, height } = previewCanvas
     const pixels = previewContext.getImageData(width / 4, height / 4, width / 2, height / 2).data
     let opaque = 0
     for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) opaque++
-    return opaque > 0
-  })).toBe(true)
+    return opaque
+  })
+  await expect(async () => {
+    expect(await opaquePixels()).toBeGreaterThan(0)
+  }).toPass()
 })
