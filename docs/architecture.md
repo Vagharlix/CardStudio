@@ -12,7 +12,9 @@ web/                     the app, served as is (no build step)
     assets.js            loaded first: .png → .webp, local copies of remote images
     storage.js           gallery store: files (app) or IndexedDB (browser)
     platform.js          saving files, links, version in the footer
-    ui.js                editor behavior, engine overrides, gallery, presets, phone layout, start-up
+    ui.js                start-up (init); the interface itself is in ES modules:
+    ui/                  dom (helpers), dialog, views, render, drag, text, sliders, site-frames,
+                         watermarks, card (load, autosave, card back), gallery (and presets), phone
     print.js             Print PDF (small PDF writer, cards at 63×88 mm)
     generated.js         offline set codes and keyrune names (scripts/build-data.mjs)
     custom-frames.js     the site's custom frames per pack (scripts/import-site-custom-frames.mjs)
@@ -33,7 +35,7 @@ rust-toolchain.toml, .node-version, package.json (packageManager)   pinned tool 
 
 ## How the app starts
 
-`index.html` loads `assets.js` synchronously, then, deferred and in this order: `main-1.js`, `creator-23.js`, `frameSearch.js`, `generated.js`, `custom-frames.js`, `storage.js`, `platform.js`, `ui.js`, `print.js`. `ui.js` ends with `init()`: it migrates old localStorage cards, lists the gallery, waits for the default frame pack, restores the card being edited (autosave), then marks `<html class="ready">`.
+`index.html` loads `assets.js` synchronously, then, deferred and in this order: `main-1.js`, `creator-23.js`, `frameSearch.js`, `generated.js`, `custom-frames.js`, `storage.js`, `platform.js`, `ui.js`, `print.js`. `ui.js` is the only ES module entry: it imports the modules of `ui/`, which put on `window` what the HTML and the engine call. The other files stay classic scripts, because the engine works through globals. `ui.js` ends with `init()`: it migrates old localStorage cards, lists the gallery, waits for the default frame pack, restores the card being edited (autosave), then marks `<html class="ready">`.
 
 ## Engine hooks
 
@@ -44,7 +46,10 @@ The engine works through global functions. The app changes its behavior by repla
 | `assets.js` | `HTMLImageElement.prototype.src` (getter and setter), `setAttribute('src')` | serve `.webp` while every path stays `.png`; read back the address that was asked for |
 | `storage.js` | `saveCard`, `loadCard`, `loadAvailableCards`, `deleteCard`, `deleteSavedCards`, `downloadSavedCards`, `uploadSavedCards` | the gallery lives in files (app) or IndexedDB (browser), not in localStorage |
 | `platform.js` | `HTMLAnchorElement.prototype.click` for `download` links | every download goes through `saveBlob` (native save in the app) |
-| `ui.js` | `drawCard`, `drawTextBuffer`, `bottomInfoEdited`, `loadBottomInfo`, `loadFramePack`, `loadScript`, `loadTextOptions`, `toggleCardBackgroundColor`, `toggleCreatorTabs`, `downloadCard` | one redraw per frame, legal lines, site custom frames appended to packs, script loading tracked, tabs and layout |
+| `ui/render.js` | `drawCard`, `drawTextBuffer`, `loadScript`, `bottomInfoEdited`, `loadBottomInfo`, `toggleCardBackgroundColor`, `downloadCard` | one redraw per frame, script loading tracked, legal lines, export with the rotation |
+| `ui/text.js` | `loadTextOptions` | remembers where the frame placed each text, for *Reset position* |
+| `ui/site-frames.js` | `loadFramePack` | site custom frames appended to packs |
+| `ui/phone.js` | `toggleCreatorTabs` | drag target and scrolling follow the open tab |
 
 ## Gallery and settings
 
@@ -84,6 +89,7 @@ The frame images are embedded in the native binary, so each extra architecture w
 - **Paths stay `.png`**: packs, saved cards and some version scripts compare `img.src` with their own `.png` paths. `assets.js` makes `src` read back the requested address; without it, some scripts reload their image forever.
 - **No binary IPC on Android**: the Android webview cannot send a request body to Rust. Files go as base64 in JSON ([incident](history/ANDROID-SAVE-RCA.md)).
 - **Webview storage is not durable on Android**: IndexedDB writes were lost when the app was closed ([incident](history/GALLERY-LOSS-RCA.md)). Anything that must survive goes through the native file commands.
+- **New module in `web/js/app/ui/`**: add its `modulepreload` line in `web/index.html`. Without it the browser finds the module only after reading `ui.js`, and start-up slows down (measured: about 300 ms for the twelve modules).
 - **`gen/android` is hand-maintained**: `tauri android init` would overwrite `LibraryPlugin.kt`, the launcher icons and the signing setup.
 - **Android-only Rust code** is not compiled by a desktop `cargo check`; check it with `--target aarch64-linux-android`.
 - **Large packages**: about 450 MB of frame images are embedded, so packages weigh 440 to 520 MB. Android may report a failed install while the update did install; the version in the footer tells which one runs.

@@ -12,6 +12,19 @@
 	<link rel="stylesheet" href="/css/card-fonts.css">
 	<link rel="stylesheet" href="/css/app.css">
 	<script src="/js/app/assets.js"></script>
+	<!-- modules de ui.js : chargés d'avance, sinon découverts seulement après lui -->
+	<link rel="modulepreload" href="/js/app/ui/dom.js">
+	<link rel="modulepreload" href="/js/app/ui/dialog.js">
+	<link rel="modulepreload" href="/js/app/ui/views.js">
+	<link rel="modulepreload" href="/js/app/ui/render.js">
+	<link rel="modulepreload" href="/js/app/ui/drag.js">
+	<link rel="modulepreload" href="/js/app/ui/text.js">
+	<link rel="modulepreload" href="/js/app/ui/sliders.js">
+	<link rel="modulepreload" href="/js/app/ui/site-frames.js">
+	<link rel="modulepreload" href="/js/app/ui/watermarks.js">
+	<link rel="modulepreload" href="/js/app/ui/card.js">
+	<link rel="modulepreload" href="/js/app/ui/gallery.js">
+	<link rel="modulepreload" href="/js/app/ui/phone.js">
 </head>
 <body>
 	<!-- Top bar -->
@@ -846,7 +859,7 @@
 	<script defer src='/js/app/custom-frames.js'></script>
 	<script defer src='/js/app/storage.js'></script>
 	<script defer src='/js/app/platform.js'></script>
-	<script defer src='/js/app/ui.js'></script>
+	<script type='module' src='/js/app/ui.js'></script>
 	<script defer src='/js/app/print.js'></script>
 </body>
 </html>

@@ -19,7 +19,7 @@ Use the four sections of `.github/ISSUE_TEMPLATE/issue.md`, in English, with the
 - **What is your problem?** The situation in the app, concretely.
 - **Debug log** The version shown at the bottom of the app, the system (Windows, macOS, Linux, Android) and the frame pack when known; otherwise "Not applicable (feature request)".
 - **Why is it a problem?** What it prevents.
-- **What is your ideal solution?** The expected behavior; name the files concerned when known (`web/js/app/ui.js`, `storage.js`, `src-tauri/src/library.rs`…).
+- **What is your ideal solution?** The expected behavior; name the files concerned when known (`web/js/app/ui/gallery.js`, `storage.js`, `src-tauri/src/library.rs`…).
 
 Title: a short statement of the outcome, sentence case. Label `bug` or `enhancement` (add `accessibility` when it applies).
 
