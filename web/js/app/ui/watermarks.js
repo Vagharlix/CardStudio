@@ -19,12 +19,12 @@ export function initWatermarks() {
 }
 // Le moteur insère le SVG dans la page pour le recadrer, ce qui exécuterait le
 // code d'un SVG piégé : ne lui confier que les fichiers de l'appli et les codes
-// d'extension (assets.js les prend aussi dans l'appli). Le reste est chargé
-// comme une image, où rien ne s'exécute.
+// d'extension (assets.js les prend aussi dans l'appli). Une autre
+// adresse est chargée comme une image, où rien ne s'exécute.
 var engineSetSymbolWatermark = window.getSetSymbolWatermark;
 window.getSetSymbolWatermark = function (source) {
 	if (/^(\/img\/|[\w-]+$)/.test(source)) engineSetSymbolWatermark(source);
-	else uploadWatermark(source, 'resetWatermark');
+	else if (source.includes('/')) uploadWatermark(source, 'resetWatermark');
 };
 window.renderWatermarkGallery = function () {
 	var q = ($('#watermark-search').value || '').trim().toLowerCase();

@@ -136,4 +136,11 @@ test('a set code gives the symbol shipped with the app, without the network', as
   // le symbole recadré par le moteur
   await expect.poll(() => page.evaluate(() => watermark.src)).toContain('data:image/svg+xml')
   expect(asked).toEqual([])
+
+  // un champ vidé ou un code mal tapé garde le filigrane en place
+  for (const value of ['', 'war.']) {
+    await page.locator('#watermark-set-code').fill(value)
+    await page.locator('#watermark-set-code').press('Enter')
+    expect(await page.evaluate(() => watermark.src)).toContain('data:image/svg+xml')
+  }
 })
