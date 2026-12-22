@@ -67,12 +67,14 @@ The engine works through global functions. The app changes its behavior by repla
 
 `.github/workflows/issue-template.yml` closes a new issue whose template sections are missing or empty (except the owner's and collaborators'), and tests that script on the pull requests that change it. Dependabot proposes monthly updates of the actions, npm and cargo dependencies into `dev`, grouped per ecosystem; Tauri is updated by hand.
 
-`.github/workflows/build.yml` (*Build apps*):
+`.github/workflows/build.yml` (*Build apps*; the file keeps this name because the README's build badge points to it) builds the apps and publishes the releases. It runs when a push to `dev` adds or changes release notes `docs/releases/X.Y.Z.md` (the version of `src-tauri/tauri.conf.json`, nothing if its tag already exists), on a pushed `v*` tag, from the Actions tab (tick the systems, give a tag or build only), and on the pull requests that change it (build only).
 
-- **plan**: picks the systems (all on a tag, the ticked ones from the Actions tab).
-- **desktop**: Linux (ubuntu-22.04: `.AppImage`, `.deb`, `.rpm`), Windows (`.exe`, `.msi`), macOS Apple Silicon (`.dmg`), `npx tauri build`.
-- **android**: arm64 APK, signed with the key from the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` secrets (alias `card-studio`); without them, a throw-away key that cannot update an installed app.
-- **release**: given a tag (input *release* or a pushed `v*` tag), one job publishes every file in a GitHub release.
+- **plan**: picks the tag, the version, the systems (all, or the ticked ones from the Actions tab) and whether to publish; a release without its notes file stops here.
+- **desktop**: Linux (ubuntu-22.04: `.AppImage`, `.deb`, `.rpm`), Windows (`.exe`, `.msi`; `.exe` only for a pre-release, which WiX refuses), macOS Apple Silicon (`.dmg`), `npx tauri build` with the version of the tag.
+- **android**: arm64 APK named `Card-Studio-main-arm64.apk` (the README's direct link), signed with the key from the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` secrets (alias `card-studio`). Without them a release stops, and a build-only run uses a throw-away key that cannot update an installed app.
+- **release**: the only job with write access. Once every build succeeded, it publishes every file in one GitHub release, whose text is the release notes followed by `.github/release-install.md`; a tag with a hyphen (`v1.5.0-beta.1`) is a pre-release.
+
+Every action is pinned on a commit SHA.
 
 The frame images are embedded in the native binary, so each extra architecture would add the whole image set to the package (see [decision 0005](decisions/0005-arm64-only-builds.md)).
 

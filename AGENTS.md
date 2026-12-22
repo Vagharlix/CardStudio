@@ -57,7 +57,7 @@ Card Studio is an offline custom card editor for desktop (Linux, Windows, macOS)
 
 - `web/` is the app, served as is: `index.html`, `css/`, `js/app/` (the app's own code: `assets.js`, `storage.js`, `platform.js`, `ui.js`, `print.js`, generated `generated.js` and `custom-frames.js`), the imported engine and `js/frames/`, `img/` and `fonts/` (imported assets). [docs/architecture.md](docs/architecture.md) maps it.
 - `src-tauri/` is the native shell: `src/lib.rs` (commands, saving files), `src/library.rs` (gallery files, settings), `gen/android/` (the Android project, versioned because it holds `LibraryPlugin.kt`, the launcher icons and the signing setup; never regenerate it with `tauri android init`).
-- `scripts/` holds the import and generation scripts; `tests/e2e/` the end-to-end tests and their stand-in for the native commands; `.github/` the workflows (`checks.yml` lints and tests every pull request, `build.yml` builds and publishes the apps, `issue-template.yml` runs the issue bot), the issue and pull request templates and Dependabot.
+- `scripts/` holds the import and generation scripts; `tests/e2e/` the end-to-end tests and their stand-in for the native commands; `.github/` the workflows (`checks.yml` lints and tests every pull request, `build.yml` builds the apps and publishes a release from merged release notes, `issue-template.yml` runs the issue bot), the issue and pull request templates and Dependabot.
 - Generated files change only with their source or through their script: `web/js/app/generated.js` (`build-data.mjs`), `web/js/app/custom-frames.js` (`import-site-custom-frames.mjs`), `web/css/card-fonts.css`, `web/js/frames/*`, `web/img/`, `web/fonts/` (`import-site-frames.mjs`, then `fix-fonts.py`), `src-tauri/icons/` and the Android launcher icons (`npx tauri icon`), `docs/assets/` (README captures), lockfiles.
 
 ## Validation
@@ -112,4 +112,5 @@ Before merging a pull request:
 
 - Release notes live in `docs/releases/X.Y.Z.md`, with `### Added`, `### Changed` and `### Fixed` sections, one line per change from the user's point of view, no technical detail. Unreleased user-visible changes accumulate in `docs/releases/unreleased.md`.
 - The version is set in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`, and the cache name in `web/sw.js` is bumped.
+- A release is published by merging its notes `docs/releases/X.Y.Z.md`, with the version bump, into `dev`: *Build apps* then builds every system and publishes `vX.Y.Z` ([Publishing a release](CONTRIBUTING.md#publishing-a-release)). Never publish by hand a version whose notes are not merged.
 - After publishing, check every file of the release (one per system) and its size.
