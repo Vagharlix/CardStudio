@@ -138,3 +138,30 @@ test('Import File keeps the cards it saved when one of them cannot be written', 
   // le champ est vidé : choisir à nouveau les mêmes fichiers relance l'import
   await expect(input).toHaveValue('')
 })
+
+test('a Vault card of an earlier version takes the place of the new images', async ({ launch, native }) => {
+  const { page } = await launch()
+  await saveToGallery(page, 'Zoé')
+  await expect.poll(() => cardFiles(native)).toEqual(['Zoé.cardconjurer'])
+  const saved = native.readJson('Zoé.cardconjurer')
+  // la case force/endurance d'avant la 1.3.0 : une petite image, ici déplacée de 1 %
+  const box = { x: 1560 / 2010 + 0.01, y: 2494 / 2814, width: 347 / 2010, height: 172 / 2814 }
+  const crown = { x: 0, y: 0, width: 0.5, height: 0.5 }
+  saved.data.frames = [
+    { name: 'White Power/Toughness', src: '/img/frames/vault/pt/w.png', masks: [], bounds: box },
+    { name: 'White Legendary Crown', src: '/img/frames/vault/crown/w.png', masks: [], bounds: crown },
+  ]
+  await openGallery(page)
+  await page.locator('[data-action="import-files"]').setInputFiles([
+    { name: 'Ember.cardconjurer', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...saved, key: 'Ember' })) },
+  ])
+  await galleryCard(page, 'Ember').locator('[data-action="edit"]').click()
+
+  await expect.poll(() => page.evaluate(() => card.frames.length)).toBe(2)
+  const [pt, resized] = await page.evaluate(() => card.frames.map((frame) => frame.bounds))
+  // l'image du site couvre toute la carte ; le déplacement est gardé
+  expect(pt.x).toBeCloseTo(0.01)
+  expect([pt.y, pt.width, pt.height]).toEqual([0, 1, 1])
+  // une taille changée à la main reste telle quelle
+  expect(resized).toEqual(crown)
+})

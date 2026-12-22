@@ -25,6 +25,26 @@ function disarm(card) {
 }
 
 /* ------------------------------------------------------------------
+ * Pack Vault : le site a remplacé les images de ces éléments, avec une autre
+ * place sur la carte. Une carte enregistrée avant garde l'ancienne place :
+ * lui donner la nouvelle, décalée comme l'élément avait été déplacé.
+ * Éléments : [ancienne place, nouvelle place], en pixels (carte de 2010 × 2814).
+ * ------------------------------------------------------------------ */
+var VAULT_PLACES = {
+	pt: [[1560, 2494, 347, 172], [0, 0, 2010, 2814]],
+	crown: [[127, 0, 1763, 60], [-88, -80, 2187, 2975]],
+	stamp: [[850, 2541, 310, 132], [835, 2507, 341, 151]],
+};
+function updateVaultPlace(frame) {
+	var part = /^\/img\/frames\/vault\/(pt|crown|stamp)\//.exec(frame.src);
+	if (!part || !frame.bounds) return;
+	var was = VAULT_PLACES[part[1]][0], now = VAULT_PLACES[part[1]][1], b = frame.bounds;
+	if (b.width !== was[2] / 2010 || b.height !== was[3] / 2814) return;
+	frame.bounds = { x: b.x + (now[0] - was[0]) / 2010, y: b.y + (now[1] - was[1]) / 2814, width: now[2] / 2010, height: now[3] / 2814 };
+	delete frame.ogBounds;
+}
+
+/* ------------------------------------------------------------------
  * Loading a card object into the editor (shared by gallery, presets,
  * imports and autosave). Mirrors the engine's loadCard().
  * ------------------------------------------------------------------ */
@@ -36,6 +56,7 @@ window.loadCardFromObject = async function (obj) {
 	card.frames = card.frames || [];
 	card.manaSymbols = card.manaSymbols || [];
 	disarm(card);
+	card.frames.forEach(updateVaultPlace);
 	$('#info-number').value = card.infoNumber || '';
 	$('#info-rarity').value = card.infoRarity || '';
 	$('#info-set').value = card.infoSet || '';
