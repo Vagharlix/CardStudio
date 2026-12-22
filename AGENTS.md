@@ -57,7 +57,7 @@ Card Studio is an offline custom card editor for desktop (Linux, Windows, macOS)
 
 - `web/` is the app, served as is: `index.html`, `css/`, `js/app/` (the app's own code: `assets.js`, `storage.js`, `platform.js`, `ui.js`, `print.js`, generated `generated.js` and `custom-frames.js`), the imported engine and `js/frames/`, `img/` and `fonts/` (imported assets). [docs/architecture.md](docs/architecture.md) maps it.
 - `src-tauri/` is the native shell: `src/lib.rs` (commands, saving files), `src/library.rs` (gallery files, settings), `gen/android/` (the Android project, versioned because it holds `LibraryPlugin.kt`, the launcher icons and the signing setup; never regenerate it with `tauri android init`).
-- `scripts/` holds the import and generation scripts; `.github/` the workflows (`build.yml` builds and publishes the apps, `issue-template.yml` runs the issue bot), the issue and pull request templates and Dependabot.
+- `scripts/` holds the import and generation scripts; `tests/e2e/` the end-to-end tests and their stand-in for the native commands; `.github/` the workflows (`checks.yml` lints and tests every pull request, `build.yml` builds and publishes the apps, `issue-template.yml` runs the issue bot), the issue and pull request templates and Dependabot.
 - Generated files change only with their source or through their script: `web/js/app/generated.js` (`build-data.mjs`), `web/js/app/custom-frames.js` (`import-site-custom-frames.mjs`), `web/css/card-fonts.css`, `web/js/frames/*`, `web/img/`, `web/fonts/` (`import-site-frames.mjs`, then `fix-fonts.py`), `src-tauri/icons/` and the Android launcher icons (`npx tauri icon`), `docs/assets/` (README captures), lockfiles.
 
 ## Validation
@@ -68,7 +68,7 @@ Run the narrowest existing checks that exercise the change; `CONTRIBUTING.md` li
 - Every JavaScript change (app, scripts, issue bot): `npm run lint` (ESLint: undeclared names, unused bindings, useless assignments). A new engine global used by the app is declared in `eslint.config.mjs`, never silenced inline.
 - Rust changes: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --lib` in `src-tauri/`. Android-only Rust code (`#[cfg(target_os = "android")]`) also needs `cargo clippy --lib --target aarch64-linux-android -- -D warnings`.
 - Kotlin or Android resources: an Android build (the *Build apps* workflow with only Android ticked, on the branch).
-- Web app changes: open the app through `npm run serve` and exercise the changed flow in Chromium at desktop and phone widths; in app mode, the native commands are replaced by a stand-in.
+- Web app changes: `npm run test:e2e` (the native commands are replaced by a stand-in, see `tests/e2e/README.md`), then open the app through `npm run serve` and exercise the changed flow in Chromium at desktop and phone widths.
 - Frame or engine changes: load the affected packs, add frames, type text, render, with no page error.
 
 Do not claim a check that was not run. Report each command and its exact outcome in the pull request, and each relevant check that did not run with the reason.
@@ -97,7 +97,7 @@ Before opening the pull request:
 
 Before merging a pull request:
 
-- Require every CI check completed and green (`checks`, `rust`, SonarCloud, and the others that ran), and a clean merge state, for the exact head SHA.
+- Require every CI check completed and green (`checks`, `e2e`, `rust`, SonarCloud, and the others that ran), and a clean merge state, for the exact head SHA.
 - Fix every substantive review finding and resolve every review thread.
 - Query SonarQube Cloud directly for the pull request and require zero unresolved issues, zero security hotspots and zero new-code duplication. A green quality-gate check alone is insufficient when it still reports issues.
 - Re-run the gate after every follow-up commit, including documentation-only fixes, then squash-merge with a neutral title and message, and start again from an up-to-date `dev`.

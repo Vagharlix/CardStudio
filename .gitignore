@@ -17,3 +17,5 @@ dist/
 # Android signing key: never committed, provided to CI through secrets
 src-tauri/gen/android/card-studio.jks
 src-tauri/gen/android/signing.properties
+test-results/
+playwright-report/

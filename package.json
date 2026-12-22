@@ -11,12 +11,14 @@
     "dev": "tauri dev",
     "build": "tauri build",
     "android:init": "tauri android init",
-    "android:build": "tauri android build --apk"
+    "android:build": "tauri android build --apk",
+    "test:e2e": "playwright test"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
     "@fontsource/poppins": "^5.3.1",
     "@fontsource/roboto": "^5.3.1",
+    "@playwright/test": "1.66.1",
     "@tauri-apps/cli": "^2.9.0",
     "eslint": "^10.17.0",
     "globals": "^17.15.0",

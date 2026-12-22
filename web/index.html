@@ -120,14 +120,14 @@
 
 			<div class='creator-menu'>
 				<div id='creator-menu-tabs' class='creator-menu-tabs'>
-					<h3 class='selectable readable-background selected' onclick='toggleCreatorTabs(event, "frame")'>Frame</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "text")'>Text</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "art")'>Art</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "setSymbol")'>Set Symbol</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "watermark")'>Watermark</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "bottomInfo")'>Collector</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "import")'>Import/Preset</h3>
-					<h3 class='selectable readable-background' onclick='toggleCreatorTabs(event, "tutorial")'>Tutorial</h3>
+					<h3 class='selectable readable-background selected' data-tab='frame' onclick='toggleCreatorTabs(event, "frame")'>Frame</h3>
+					<h3 class='selectable readable-background' data-tab='text' onclick='toggleCreatorTabs(event, "text")'>Text</h3>
+					<h3 class='selectable readable-background' data-tab='art' onclick='toggleCreatorTabs(event, "art")'>Art</h3>
+					<h3 class='selectable readable-background' data-tab='setSymbol' onclick='toggleCreatorTabs(event, "setSymbol")'>Set Symbol</h3>
+					<h3 class='selectable readable-background' data-tab='watermark' onclick='toggleCreatorTabs(event, "watermark")'>Watermark</h3>
+					<h3 class='selectable readable-background' data-tab='bottomInfo' onclick='toggleCreatorTabs(event, "bottomInfo")'>Collector</h3>
+					<h3 class='selectable readable-background' data-tab='import' onclick='toggleCreatorTabs(event, "import")'>Import/Preset</h3>
+					<h3 class='selectable readable-background' data-tab='tutorial' onclick='toggleCreatorTabs(event, "tutorial")'>Tutorial</h3>
 				</div>
 
 				<div id='creator-menu-sections'>
@@ -736,7 +736,7 @@
 				</div>
 
 				<div class="action-buttons">
-					<button class="btn-orange" type="button" onclick="saveToGallery()">
+					<button class="btn-orange" type="button" data-action="save-to-gallery" onclick="saveToGallery()">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
 						Save and Update Gallery
 					</button>
@@ -744,7 +744,7 @@
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
 						Download image
 					</button>
-					<button class="btn-orange" type="button" onclick="createCardBack()">
+					<button class="btn-orange" type="button" data-action="card-back" onclick="createCardBack()">
 						<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M20 5H8a4 4 0 0 0-4 4v1M7 22l-3-3 3-3M4 19h12a4 4 0 0 0 4-4v-1"/></svg>
 						Create Card Back
 					</button>
@@ -767,12 +767,12 @@
 		<div class="gallery-toolbar">
 			<input id="gallery-search" type="search" class="input" placeholder="Search your cards..." oninput="renderGallery()">
 			<select id="gallery-category" class="input" onchange="renderGallery()"><option value="">All categories</option></select>
-			<button class="input btn-red" onclick="downloadSavedCards()">Export All</button>
-			<label class="input btn-red file-btn">Import File<input type="file" accept=".cardconjurer,.txt,.json" multiple oninput="uploadSavedCards(event);"></label>
+			<button class="input btn-red" data-action="export-all" onclick="downloadSavedCards()">Export All</button>
+			<label class="input btn-red file-btn">Import File<input type="file" accept=".cardconjurer,.txt,.json" multiple data-action="import-files" oninput="uploadSavedCards(event);"></label>
 		</div>
 		<div id="library-bar" class="library-bar hidden">
 			<p><span id="library-where"></span><br><span id="library-hint" class="hint"></span></p>
-			<button class="input btn-red" onclick="changeLibraryFolder()">Change folder</button>
+			<button class="input btn-red" data-action="change-folder" onclick="changeLibraryFolder()">Change folder</button>
 		</div>
 		<p id="library-warning" class="library-warning hidden"></p>
 		<div id="gallery-grid" class="gallery-grid"></div>
@@ -805,7 +805,7 @@
 
 	<!-- Mobile: main actions always at hand -->
 	<nav class="mobile-actions" id="mobile-actions" aria-label="Card actions">
-		<button type="button" onclick="saveToGallery()">
+		<button type="button" data-action="save-to-gallery" onclick="saveToGallery()">
 			<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
 			<span>Save</span>
 		</button>
@@ -813,7 +813,7 @@
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M4 17v2a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-2"/></svg>
 			<span>Download</span>
 		</button>
-		<button type="button" onclick="createCardBack()">
+		<button type="button" data-action="card-back" onclick="createCardBack()">
 			<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l3 3-3 3M20 5H8a4 4 0 0 0-4 4v1M7 22l-3-3 3-3M4 19h12a4 4 0 0 0 4-4v-1"/></svg>
 			<span>Card back</span>
 		</button>
