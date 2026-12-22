@@ -1,6 +1,7 @@
 [package]
 name = "card-studio"
-version = "1.4.1"
+# la version de l'appli est celle de tauri.conf.json, seul endroit à changer
+version = "0.0.0"
 description = "Offline custom card creator"
 edition = "2021"
 publish = false

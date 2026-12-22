@@ -160,7 +160,7 @@ A final job publishes every file in one GitHub release.
 A release is published by merging its notes into `dev`:
 
 1. Move the lines of `docs/releases/unreleased.md` into a new `docs/releases/X.Y.Z.md` (`## Card Studio X.Y.Z`, then `### Added`, `### Changed`, `### Fixed`), and empty the sections of `unreleased.md`.
-2. Set the version `X.Y.Z` in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`.
+2. Set the version `X.Y.Z` in `src-tauri/tauri.conf.json`, the only place that holds it.
 3. Open the pull request into `dev`. Once it is merged, *Build apps* builds every system and publishes the release `vX.Y.Z`, with the notes and `.github/release-install.md` as its text.
 4. Check every file of the release (one per system) and its size.
 

@@ -112,6 +112,6 @@ Before merging a pull request:
 ## Releases
 
 - Release notes live in `docs/releases/X.Y.Z.md`, with `### Added`, `### Changed` and `### Fixed` sections, one line per change from the user's point of view, no technical detail. Unreleased user-visible changes accumulate in `docs/releases/unreleased.md`.
-- The version is set in `package.json`, `package-lock.json`, `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`.
+- The version is set in `src-tauri/tauri.conf.json` and nowhere else (`src-tauri/Cargo.toml` stays at `0.0.0`, `package.json` has none).
 - A release is published by merging its notes `docs/releases/X.Y.Z.md`, with the version bump, into `dev`: *Build apps* then builds every system and publishes `vX.Y.Z` ([Publishing a release](CONTRIBUTING.md#publishing-a-release)). Never publish by hand a version whose notes are not merged.
 - After publishing, check every file of the release (one per system) and its size.
