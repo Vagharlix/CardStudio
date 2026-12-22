@@ -1,62 +1,142 @@
 name: Build apps
 
-# Run it from the "Actions" tab (tick the platforms you want), or push a tag
-# like v1.0.1 to build every platform and publish the files in a Release.
+# Construit les applis et publie une release GitHub par version (tag vX.Y.Z),
+# avec les fichiers de chaque système et ses notes de version. Le fichier garde
+# son nom build.yml : le badge du README pointe dessus. Une release part :
+#  - quand un push sur dev ajoute ou modifie des notes docs/releases/X.Y.Z.md :
+#    la version est celle de src-tauri/tauri.conf.json (« v » + version) ; rien
+#    ne se passe si ce tag existe déjà (monter la version avec les notes) ;
+#  - quand un tag vX.Y.Z est poussé ;
+#  - depuis l'onglet Actions (« Run workflow ») : cocher les systèmes et donner
+#    un tag (ex. v1.5.0, ou v1.5.0-beta.1 → pré-release) ; sans tag, les
+#    fichiers sont seulement construits (artefacts du run).
+# Sur une PR qui touche ce workflow : tout est construit, rien n'est publié.
+#
+# Fichiers (noms de Tauri ; le README pointe sur le nom fixe de l'APK) :
+#   Card.Studio_<v>_amd64.AppImage / _amd64.deb / -1.x86_64.rpm   Linux
+#   Card.Studio_<v>_x64-setup.exe / _x64_en-US.msi                Windows
+#   Card.Studio_<v>_aarch64.dmg                                   macOS Apple Silicon
+#   Card-Studio-main-arm64.apk                                    Android, signé
 on:
   workflow_dispatch:
     inputs:
-      windows:
-        description: Windows (.exe / .msi)
-        type: boolean
-        default: true
+      release:
+        description: Tag to publish (ex. v1.5.0; "-beta.1" = pre-release). Empty = build only
+        type: string
+        default: ''
       linux:
         description: Linux (.AppImage / .deb / .rpm)
         type: boolean
         default: true
-      android:
-        description: Android (.apk)
+      windows:
+        description: Windows (.exe / .msi)
         type: boolean
         default: true
       macos:
         description: macOS Apple Silicon (.dmg)
         type: boolean
         default: true
-      release:
-        description: Publish a release with this tag (ex. v1.0.0), empty = no release
-        type: string
-        default: ''
+      android:
+        description: Android (.apk)
+        type: boolean
+        default: true
   push:
     tags: ['v*']
+    branches: [dev]
+    paths:
+      - 'docs/releases/[0-9]*.md'
+  pull_request:
+    paths:
+      - .github/workflows/build.yml
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: build-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   plan:
     runs-on: ubuntu-latest
     outputs:
+      tag: ${{ steps.plan.outputs.tag }}
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+      prerelease: ${{ steps.plan.outputs.prerelease }}
       desktop: ${{ steps.plan.outputs.desktop }}
       android: ${{ steps.plan.outputs.android }}
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - id: plan
         env:
-          ALL: ${{ github.event_name != 'workflow_dispatch' }}
-          WINDOWS: ${{ inputs.windows }}
+          EVENT: ${{ github.event_name }}
+          REF_TYPE: ${{ github.ref_type }}
+          REF_NAME: ${{ github.ref_name }}
+          INPUT_RELEASE: ${{ inputs.release }}
           LINUX: ${{ inputs.linux }}
+          WINDOWS: ${{ inputs.windows }}
           MACOS: ${{ inputs.macos }}
           ANDROID: ${{ inputs.android }}
         run: |
+          CONF_VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          TAG=""
+          SKIP=false
+          if [ "$EVENT" = workflow_dispatch ]; then
+            TAG="$INPUT_RELEASE"
+          elif [ "$EVENT" = push ] && [ "$REF_TYPE" = tag ]; then
+            TAG="$REF_NAME"
+          elif [ "$EVENT" = push ]; then
+            TAG="v$CONF_VERSION"
+            if git ls-remote --exit-code --tags origin "refs/tags/$TAG" > /dev/null; then
+              echo "$TAG is already published: nothing to do (bump the version in src-tauri/tauri.conf.json)."
+              TAG=""
+              SKIP=true
+            fi
+          fi
+          PUBLISH=false
+          VERSION="$CONF_VERSION"
+          if [ -n "$TAG" ]; then
+            if ! echo "$TAG" | grep -Eq '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'; then
+              echo "::error::Invalid tag \"$TAG\": expected vX.Y.Z or vX.Y.Z-beta.N"
+              exit 1
+            fi
+            PUBLISH=true
+            VERSION="${TAG#v}"
+          fi
+          case "$TAG" in *-*) PRE=true ;; *) PRE=false ;; esac
+          # une version publiée a toujours ses notes : elles forment le texte de la release
+          if [ "$PUBLISH" = true ] && [ ! -f "docs/releases/$VERSION.md" ]; then
+            echo "::error::Missing release notes: docs/releases/$VERSION.md"
+            exit 1
+          fi
+
+          # systèmes : tous, sauf choix dans l'onglet Actions ; aucun si rien à publier
+          ALL=true
+          [ "$EVENT" = workflow_dispatch ] && ALL=false
+          # .msi : WiX refuse une version de pré-release (« -beta.1 ») → .exe seul
+          if [ "$PRE" = true ]; then WIN_BUNDLES=nsis; else WIN_BUNDLES=nsis,msi; fi
           items=()
-          if [ "$ALL" = true ] || [ "$LINUX" = true ]; then items+=('{"name":"Linux","os":"ubuntu-22.04","args":""}'); fi
-          if [ "$ALL" = true ] || [ "$WINDOWS" = true ]; then items+=('{"name":"Windows","os":"windows-latest","args":""}'); fi
-          if [ "$ALL" = true ] || [ "$MACOS" = true ]; then items+=('{"name":"macOS","os":"macos-latest","args":"--target aarch64-apple-darwin"}'); fi
+          ANDROID_ON=false
+          if [ "$SKIP" = false ]; then
+            if [ "$ALL" = true ] || [ "$LINUX" = true ]; then items+=('{"name":"Linux","os":"ubuntu-22.04","args":"--bundles appimage,deb,rpm"}'); fi
+            if [ "$ALL" = true ] || [ "$WINDOWS" = true ]; then items+=("{\"name\":\"Windows\",\"os\":\"windows-latest\",\"args\":\"--bundles $WIN_BUNDLES\"}"); fi
+            if [ "$ALL" = true ] || [ "$MACOS" = true ]; then items+=('{"name":"macOS","os":"macos-latest","args":"--target aarch64-apple-darwin --bundles dmg"}'); fi
+            if [ "$ALL" = true ] || [ "$ANDROID" = true ]; then ANDROID_ON=true; fi
+          fi
           joined=$(IFS=,; echo "${items[*]}")
-          echo "desktop={\"include\":[${joined}]}" >> "$GITHUB_OUTPUT"
-          if [ "$ALL" = true ] || [ "$ANDROID" = true ]; then echo "android=true" >> "$GITHUB_OUTPUT"; else echo "android=false" >> "$GITHUB_OUTPUT"; fi
+          {
+            echo "tag=$TAG"
+            echo "version=$VERSION"
+            echo "publish=$PUBLISH"
+            echo "prerelease=$PRE"
+            echo "desktop={\"include\":[${joined}]}"
+            echo "android=$ANDROID_ON"
+          } >> "$GITHUB_OUTPUT"
+          echo "Tag: ${TAG:-none (build only)} · version $VERSION · publish $PUBLISH"
 
   desktop:
     name: Desktop (${{ matrix.name }})
@@ -66,8 +146,16 @@ jobs:
       fail-fast: false
       matrix: ${{ fromJSON(needs.plan.outputs.desktop) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    defaults:
+      run:
+        shell: bash
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - name: Linux build dependencies
         if: runner.os == 'Linux'
@@ -77,25 +165,27 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: 1.100.1
           targets: ${{ runner.os == 'macOS' && 'aarch64-apple-darwin' || '' }}
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
+          key: release-${{ matrix.name }}
 
-      - run: npm ci
+      - name: Install JS deps
+        run: npm ci
 
+      # la version du tag (une pré-release « -beta.1 » n'est pas dans tauri.conf.json)
       - name: Build
-        run: npx tauri build ${{ matrix.args }}
+        run: npx tauri build ${{ matrix.args }} --config "{\"version\":\"$VERSION\"}"
 
       - name: Collect files
-        shell: bash
         run: |
           mkdir -p dist
           find src-tauri/target -path '*/release/bundle/*' -type f \
@@ -109,22 +199,29 @@ jobs:
           path: dist/*
           if-no-files-found: error
           compression-level: 0
+          retention-days: 14
 
   android:
     name: Android
     needs: plan
     if: needs.plan.outputs.android == 'true'
     runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      VERSION: ${{ needs.plan.outputs.version }}
+      PUBLISH: ${{ needs.plan.outputs.publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: 21
 
-      # SDK and NDK are preinstalled on the ubuntu runners (ANDROID_HOME,
-      # ANDROID_NDK_LATEST_HOME); Tauri expects NDK_HOME.
+      # SDK et NDK sont préinstallés sur les runners ubuntu (ANDROID_HOME,
+      # ANDROID_NDK_LATEST_HOME) ; Tauri attend NDK_HOME.
       - name: Android NDK
         run: |
           test -d "$ANDROID_NDK_LATEST_HOME"
@@ -132,28 +229,31 @@ jobs:
 
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22
+          node-version-file: .node-version
           cache: npm
 
-      # arm64 only: the card images are embedded in the native library, so each
-      # extra architecture would add ~280 MB to the APK. Every phone sold since
-      # ~2017 is arm64.
-      - uses: dtolnay/rust-toolchain@stable
+      # arm64 seulement : les images des cartes sont dans la bibliothèque native,
+      # chaque architecture en plus ajouterait ~280 Mo à l'APK
+      # (docs/decisions/0005-android-arm64-only.md)
+      - uses: dtolnay/rust-toolchain@e3de266d830a87de7ef0d2a8fd0427848d6e58f1 # stable
         with:
           toolchain: 1.100.1
           targets: aarch64-linux-android
 
-      - uses: Swatinem/rust-cache@v2
+      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: src-tauri
+          key: release-android
 
-      - run: npm ci
+      - name: Install JS deps
+        run: npm ci
 
-      # The signing key lives in repository secrets (Settings > Secrets and variables > Actions):
-      #   ANDROID_KEYSTORE_BASE64   = base64 of card-studio.jks
-      #   ANDROID_KEYSTORE_PASSWORD = its password (alias: card-studio)
-      # Without them a throw-away key is used: that APK installs, but cannot
-      # update a version signed with another key (uninstalling erases the gallery).
+      # La clé de signature vit dans les secrets du dépôt (Settings > Secrets
+      # and variables > Actions) : ANDROID_KEYSTORE_BASE64 (base64 de
+      # card-studio.jks) et ANDROID_KEYSTORE_PASSWORD (alias card-studio).
+      # Une release DOIT être signée avec elle, sinon elle ne s'installe pas
+      # par-dessus l'appli (désinstaller efface la galerie de l'appli) : sans
+      # les secrets, la publication s'arrête ici. Construction seule : clé jetable.
       - name: Signing key
         env:
           KEYSTORE_B64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -163,22 +263,27 @@ jobs:
           if [ -n "$KEYSTORE_B64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
             echo "$KEYSTORE_B64" | base64 -d > card-studio.jks
             PASS="$KEYSTORE_PASSWORD"
+          elif [ "$PUBLISH" = true ]; then
+            echo "::error::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD secrets missing: cannot publish an APK that updates the installed app."
+            exit 1
           else
-            echo "::warning::ANDROID_KEYSTORE_BASE64 / ANDROID_KEYSTORE_PASSWORD secrets not set: signing with a temporary key."
+            echo "::warning::Signing secrets missing: APK signed with a throw-away key (build only)."
             PASS=$(openssl rand -hex 16)
-            keytool -genkeypair -keystore card-studio.jks -alias card-studio -keyalg RSA -keysize 2048 -validity 36500 \
-              -storepass "$PASS" -keypass "$PASS" -dname "CN=Card Studio"
+            keytool -genkeypair -keystore card-studio.jks -alias card-studio -keyalg RSA -keysize 2048 -validity 30 \
+              -storepass "$PASS" -keypass "$PASS" -dname "CN=Card Studio throw-away"
           fi
           printf "storeFile=card-studio.jks\nstorePassword=%s\nkeyAlias=card-studio\nkeyPassword=%s\n" "$PASS" "$PASS" > signing.properties
 
       - name: Build APK
-        run: npx tauri android build --apk --target aarch64
+        run: npx tauri android build --apk --target aarch64 --config "{\"version\":\"$VERSION\"}"
 
+      # nom fixe : le lien de téléchargement direct du README pointe dessus
       - name: Collect APK
         run: |
           mkdir -p dist
-          find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' -exec cp {} dist/ \;
-          for f in dist/*.apk; do mv "$f" "dist/Card-Studio-${GITHUB_REF_NAME//\//-}-arm64.apk"; break; done
+          apk=$(find src-tauri/gen/android/app/build/outputs/apk -name '*.apk' | head -n 1)
+          cp "$apk" dist/Card-Studio-main-arm64.apk
+          rm -f src-tauri/gen/android/card-studio.jks src-tauri/gen/android/signing.properties
           ls -la dist
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
@@ -187,38 +292,49 @@ jobs:
           path: dist/*.apk
           if-no-files-found: error
           compression-level: 0
+          retention-days: 14
 
-  # One job publishes the release once every build is done (parallel jobs
-  # creating the same release can race).
+  # une seule publication, une fois tous les fichiers construits (des jobs en
+  # parallèle qui créent la même release peuvent se marcher dessus)
   release:
     name: Publish release
-    needs: [desktop, android]
-    if: (startsWith(github.ref, 'refs/tags/v') || inputs.release != '') && !cancelled() && needs.desktop.result == 'success' && needs.android.result == 'success'
+    needs: [plan, desktop, android]
+    if: >-
+      needs.plan.outputs.publish == 'true' && github.event_name != 'pull_request' && !cancelled()
+      && (needs.desktop.result == 'success' || needs.desktop.result == 'skipped')
+      && (needs.android.result == 'success' || needs.android.result == 'skipped')
     runs-on: ubuntu-latest
+    # seul job qui écrit : il crée la release et y dépose les fichiers
+    permissions:
+      contents: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           path: dist
           merge-multiple: true
 
-      - run: ls -la dist
+      - name: Release notes
+        env:
+          VERSION: ${{ needs.plan.outputs.version }}
+        run: |
+          ls -la dist
+          {
+            cat "docs/releases/$VERSION.md"
+            echo
+            echo '---'
+            echo
+            cat .github/release-install.md
+          } > notes.md
 
-      - uses: softprops/action-gh-release@v2
+      - uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
         with:
-          tag_name: ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release }}
+          tag_name: ${{ needs.plan.outputs.tag }}
           target_commitish: ${{ github.sha }}
-          name: Card Studio ${{ startsWith(github.ref, 'refs/tags/') && github.ref_name || inputs.release }}
+          name: Card Studio ${{ needs.plan.outputs.tag }}
+          prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           files: dist/*
-          body: |
-            Éditeur de cartes hors ligne. Télécharge le fichier de ton système :
-
-            **Windows** : `…_x64-setup.exe` (ou le `.msi`). Si SmartScreen s'affiche : « Informations complémentaires » → « Exécuter quand même ».
-
-            **macOS (Apple Silicon)** : `…_aarch64.dmg`. App non signée : la première fois, clic droit → Ouvrir.
-
-            **Linux** :
-            - Debian / Ubuntu / Mint : le `.deb` (`sudo apt install ./fichier.deb`)
-            - Fedora / openSUSE : le `.rpm` (`sudo dnf install ./fichier.rpm`)
-            - Autres distributions : l'`.AppImage` (`chmod +x`, puis la lancer)
-
-            **Android** : `Card-Studio-…-arm64.apk`. Autorise l'installation d'applis inconnues. Pour mettre à jour, installe par-dessus l'ancienne version, sans la désinstaller (sinon la galerie est effacée).
+          body_path: notes.md
