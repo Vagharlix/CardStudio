@@ -14,16 +14,14 @@ const ENGINE_READ = [
   'setSymbolEdited', 'sizeCanvas', 'textEdited', 'uploadArt', 'uploadSetSymbol', 'uploadWatermark',
   'watermarkEdited', 'writeText',
 ]
-// états du moteur que l'appli réécrit
-const ENGINE_WRITE = ['card', 'selectedTextIndex', 'writingText']
-// compteur de scripts en cours de chargement, tenu par loadScript() (ui.js)
-const APP_WRITE = ['pendingScripts']
+// états du moteur que l'appli réécrit, toujours par window.<nom>
+const ENGINE_STATE = ['card', 'selectedTextIndex', 'writingText']
 // fonctions et données que nos fichiers exposent sur window (ou remplacent dans le moteur)
 const APP = [
   'CS_DATA', 'CardStore', 'askCardName', 'blobToBase64', 'bottomInfoEdited', 'dialogConfirm', 'drawCard',
   'drawCardNow', 'drawTextBuffer', 'exportCanvas', 'fillTextBounds', 'loadAvailableCards', 'loadCard',
   'loadCardFromObject', 'loadScript', 'loadTextOptions', 'migrateLocalStorageCards', 'newCard',
-  'refreshPresetList', 'renderCurrentCard', 'renderGallery', 'renderPrintList', 'renderWatermarkGallery',
+  'pendingScripts',  'refreshPresetList', 'renderCurrentCard', 'renderGallery', 'renderPrintList', 'renderWatermarkGallery',
   'saveBlob', 'saveCard', 'saveToGallery', 'serializeCard', 'setDragTarget', 'showView', 'toggleCardBackgroundColor',
 ]
 
@@ -34,7 +32,7 @@ export default [
     files: ['web/js/app/**/*.js'],
     languageOptions: {
       sourceType: 'script',
-      globals: { ...globals.browser, ...declare(ENGINE_READ, 'readonly'), ...declare(ENGINE_WRITE, 'writable'), ...declare(APP, 'readonly'), ...declare(APP_WRITE, 'writable') },
+      globals: { ...globals.browser, ...declare(ENGINE_READ, 'readonly'), ...declare(ENGINE_STATE, 'readonly'), ...declare(APP, 'readonly') },
     },
   },
   {

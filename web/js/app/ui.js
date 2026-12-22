@@ -163,7 +163,7 @@
 	// Faster text refresh than the engine's 500 ms debounce.
 	window.drawTextBuffer = function () {
 		clearTimeout(writingText);
-		writingText = setTimeout(drawText, 90);
+		window.writingText = setTimeout(drawText, 90);
 	};
 	// Script loads are tracked so we know when a frame pack is ready.
 	window.pendingScripts = 0;
@@ -171,9 +171,9 @@
 		return new Promise(function (resolve) {
 			var script = document.createElement('script');
 			script.type = 'text/javascript';
-			pendingScripts++;
-			script.onload = function () { pendingScripts--; resolve(true); };
-			script.onerror = function () { pendingScripts--; notify('A frame file failed to load: ' + scriptPath, 6); resolve(false); };
+			window.pendingScripts++;
+			script.onload = function () { window.pendingScripts--; resolve(true); };
+			script.onerror = function () { window.pendingScripts--; notify('A frame file failed to load: ' + scriptPath, 6); resolve(false); };
 			script.src = scriptPath;
 			document.head.appendChild(script);
 		});
@@ -280,7 +280,7 @@
 	async function flushRender() {
 		if (writingText) {
 			clearTimeout(writingText);
-			writingText = null;
+			window.writingText = null;
 			try { await drawText(); } catch { /* keep going */ }
 		}
 		drawCardNow();
@@ -344,7 +344,7 @@
 		}
 		return [cu * cardCanvas.width - card.marginX * card.width, cv * cardCanvas.height - card.marginY * card.height];
 	}
-	function num(id, fallback) { var v = parseFloat($('#' + id).value); return isFinite(v) ? v : fallback; }
+	function num(id, fallback) { var v = Number.parseFloat($('#' + id).value); return Number.isFinite(v) ? v : fallback; }
 	function setNum(id, v, digits) { var m = Math.pow(10, digits || 0); $('#' + id).value = Math.round(v * m) / m; }
 	function selectedText() {
 		var keys = Object.keys((card && card.text) || {});
@@ -357,7 +357,7 @@
 		if (textDrawBusy) { textDrawAgain = true; return; }
 		textDrawBusy = true;
 		clearTimeout(writingText);
-		Promise.resolve().then(drawText).catch(function () {}).then(function () {
+		void Promise.resolve().then(drawText).catch(function () {}).then(function () {
 			textDrawBusy = false;
 			if (textDrawAgain) { textDrawAgain = false; drawTextSoon(); }
 		});
@@ -388,7 +388,7 @@
 				var t = selectedText();
 				if (!t) return null;
 				var base = (t.size || 0.038) * card.height;
-				return { x: (t.x || 0) * card.width, y: (t.y || 0) * card.height, base: base, px: base + (parseFloat(t.fontSize) || 0) };
+				return { x: (t.x || 0) * card.width, y: (t.y || 0) * card.height, base: base, px: base + (Number.parseFloat(t.fontSize) || 0) };
 			},
 			write: function (a) {
 				var t = selectedText();
@@ -522,7 +522,7 @@
 		setNum('tb-y', (t.y || 0) * card.height);
 		setNum('tb-w', (t.width || 1) * card.width);
 		setNum('tb-h', (t.height || 1) * card.height);
-		$('#text-editor-font-size').value = parseFloat(t.fontSize) || 0;
+		$('#text-editor-font-size').value = Number.parseFloat(t.fontSize) || 0;
 		syncSliders();
 	};
 	window.textBoundsEdited = function () {
@@ -607,9 +607,9 @@
 	};
 	var sliders = [];
 	function syncSlider(p) {
-		var d = p.def(), v = parseFloat(p.input.value), min = d[0], max = d[1];
+		var d = p.def(), v = Number.parseFloat(p.input.value), min = d[0], max = d[1];
 		if (d[2] >= 1) { min = Math.floor(min); max = Math.ceil(max); } // whole-number steps from a whole-number start
-		if (isFinite(v)) {
+		if (Number.isFinite(v)) {
 			if (v < min) min = Math.floor(v - Math.abs(v) * 0.25 - 1);
 			if (v > max) max = Math.ceil(v * 1.25 + 1);
 		}
@@ -617,7 +617,7 @@
 			if (+p.range.min !== min) p.range.min = min;
 			if (+p.range.max !== max) p.range.max = max;
 			p.range.step = d[2];
-			if (isFinite(v) && +p.range.value !== v) p.range.value = v;
+			if (Number.isFinite(v) && +p.range.value !== v) p.range.value = v;
 		}
 	}
 	function syncSliders() {
@@ -800,7 +800,7 @@
 	window.loadCardFromObject = async function (obj) {
 		if (!obj) return;
 		$('#frame-list').innerHTML = null;
-		card = JSON.parse(JSON.stringify(obj));
+		window.card = JSON.parse(JSON.stringify(obj));
 		card.text = card.text || {};
 		card.frames = card.frames || [];
 		card.manaSymbols = card.manaSymbols || [];
@@ -813,7 +813,7 @@
 		artistEdited(card.infoArtist || '');
 		var textKeys = Object.keys(card.text);
 		if (textKeys.length) {
-			if (selectedTextIndex >= textKeys.length) selectedTextIndex = 0;
+			if (selectedTextIndex >= textKeys.length) window.selectedTextIndex = 0;
 			$('#text-editor').value = card.text[textKeys[selectedTextIndex]].text || '';
 			$('#text-editor-font-size').value = card.text[textKeys[selectedTextIndex]].fontSize || 0;
 			loadTextOptions(card.text);
@@ -926,7 +926,7 @@
 		var list = await CardStore.all();
 		var set = {};
 		list.forEach(function (e) { if (e.category) set[e.category] = 1; });
-		return Object.keys(set).sort();
+		return Object.keys(set).sort(function (a, b) { return a.localeCompare(b); });
 	}
 	function fillCategorySelect(select, cats, label) {
 		var v = select.value;
@@ -973,7 +973,7 @@
 			: 'No saved cards yet. Create one in the editor, then click "Save and Update Gallery".';
 	}
 	document.addEventListener('library-changed', function () {
-		if (!$('#view-gallery').classList.contains('hidden')) showLibraryLocation();
+		if (!$('#view-gallery').classList.contains('hidden')) void showLibraryLocation();
 	});
 	window.changeLibraryFolder = async function () {
 		var result;
@@ -988,7 +988,7 @@
 		await loadAvailableCards();
 	};
 	window.renderGallery = async function () {
-		showLibraryLocation();
+		void showLibraryLocation();
 		var list = await CardStore.all();
 		fillCategorySelect($('#gallery-category'), await getCategories(), 'All categories');
 		var q = ($('#gallery-search').value || '').trim().toLowerCase();
@@ -1006,7 +1006,7 @@
 			var img = document.createElement('img');
 			img.alt = e.key;
 			img.src = e.thumb || '/img/blank.png';
-			img.onclick = function () { openFromGallery(e.key); };
+			img.onclick = function () { void openFromGallery(e.key); };
 			var h = document.createElement('h4');
 			h.textContent = e.key;
 			var meta = document.createElement('div');
@@ -1016,7 +1016,7 @@
 			row.className = 'row';
 			row.innerHTML = '<button class="input btn-red" data-action="edit">Edit</button><button class="input btn-red" data-action="image">Image</button><button class="input btn-red" data-action="delete">Delete</button>';
 			var btns = row.querySelectorAll('button');
-			btns[0].onclick = function () { openFromGallery(e.key); };
+			btns[0].onclick = function () { void openFromGallery(e.key); };
 			btns[1].disabled = !(e.image || e.hasImage);
 			btns[1].onclick = async function () { saveBlob(e.key + '.jpg', e.image || await CardStore.getImage(e.key)); };
 			btns[2].onclick = async function () {
@@ -1188,5 +1188,5 @@
 		if (view === 'gallery' || view === 'print') showView(view);
 		document.documentElement.classList.add('ready');
 	}
-	init();
+	void init();
 })();
