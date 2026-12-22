@@ -25,6 +25,10 @@ sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev 
 npm ci
 ```
 
+In a Claude Code cloud session, `.claude/hooks/session-start.sh` does this setup at start-up: the Tauri system packages when they are missing, `npm ci --ignore-scripts` when `package.json`, `package-lock.json` or the script changed, and `CHROMIUM_PATH` pointing at the preinstalled Chromium for the end-to-end tests.
+
+The project's skills live in `.claude/skills/`: `release` (prepare and follow a release), `ideas-to-issues` (turn ideas or feedback into issues) and `refresh-site-frames` (re-import the site's frames and fonts, in order).
+
 ## Running the app
 
 In a browser (the app falls back to browser storage, the native commands are absent):
