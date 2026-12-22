@@ -38,7 +38,15 @@ export default [
     },
   },
   {
-    files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs', 'eslint.config.mjs'],
+    files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs', 'eslint.config.mjs', 'playwright.config.mjs'],
     languageOptions: { sourceType: 'module', globals: { ...globals.node } },
+  },
+  {
+    // les fonctions passées à page.evaluate() s'exécutent dans la page
+    files: ['tests/**/*.mjs'],
+    languageOptions: {
+      sourceType: 'module',
+      globals: { ...globals.node, ...globals.browser, ...declare(['card', 'pendingScripts', 'previewCanvas', 'previewContext'], 'readonly') },
+    },
   },
 ]
