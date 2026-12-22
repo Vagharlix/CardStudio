@@ -21,7 +21,7 @@ const APP = [
   'CS_DATA', 'CardStore', 'askCardName', 'blobToBase64', 'bottomInfoEdited', 'dialogConfirm', 'drawCard',
   'drawCardNow', 'drawTextBuffer', 'exportCanvas', 'fillTextBounds', 'loadAvailableCards', 'loadCard',
   'loadCardFromObject', 'loadScript', 'loadTextOptions', 'migrateLocalStorageCards', 'newCard',
-  'pendingScripts',  'refreshPresetList', 'renderCurrentCard', 'renderGallery', 'renderPrintList', 'renderWatermarkGallery',
+  'pendingScripts', 'refreshPresetList', 'renderCurrentCard', 'renderGallery', 'renderPrintList', 'renderWatermarkGallery',
   'saveBlob', 'saveCard', 'saveToGallery', 'serializeCard', 'setDragTarget', 'showView', 'toggleCardBackgroundColor',
 ]
 
@@ -34,6 +34,11 @@ export default [
       sourceType: 'script',
       globals: { ...globals.browser, ...declare(ENGINE_READ, 'readonly'), ...declare(ENGINE_STATE, 'readonly'), ...declare(APP, 'readonly') },
     },
+  },
+  {
+    // l'interface est en modules ES ; les autres fichiers sont des scripts classiques
+    files: ['web/js/app/ui.js', 'web/js/app/ui/**/*.js'],
+    languageOptions: { sourceType: 'module' },
   },
   {
     files: ['scripts/**/*.mjs', '.github/scripts/**/*.mjs', 'eslint.config.mjs', 'playwright.config.mjs'],

@@ -4,7 +4,7 @@
 // The site lists them per pack in /js/customFrames/Custom<pack>.json and keeps
 // the images in /img/frames/customParts/. This script reads those lists for
 // every pack of the app, downloads the images and their thumbnails, and writes
-// web/js/app/custom-frames.js, which web/js/app/ui.js reads to add the frames
+// web/js/app/custom-frames.js, which web/js/app/ui/site-frames.js reads to add the frames
 // to the packs.
 //
 // Usage: node scripts/import-site-custom-frames.mjs [--force]   (needs Internet)

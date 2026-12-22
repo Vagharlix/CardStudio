@@ -55,7 +55,7 @@ Card Studio is an offline custom card editor for desktop (Linux, Windows, macOS)
 
 ## Repository map
 
-- `web/` is the app, served as is: `index.html`, `css/`, `js/app/` (the app's own code: `assets.js`, `storage.js`, `platform.js`, `ui.js`, `print.js`, generated `generated.js` and `custom-frames.js`), the imported engine and `js/frames/`, `img/` and `fonts/` (imported assets). [docs/architecture.md](docs/architecture.md) maps it.
+- `web/` is the app, served as is: `index.html`, `css/`, `js/app/` (the app's own code: `assets.js`, `storage.js`, `platform.js`, `ui.js` and its modules in `ui/`, `print.js`, generated `generated.js` and `custom-frames.js`), the imported engine and `js/frames/`, `img/` and `fonts/` (imported assets). [docs/architecture.md](docs/architecture.md) maps it.
 - `src-tauri/` is the native shell: `src/lib.rs` (commands, saving files), `src/library.rs` (gallery files, settings), `gen/android/` (the Android project, versioned because it holds `LibraryPlugin.kt`, the launcher icons and the signing setup; never regenerate it with `tauri android init`).
 - `.claude/` holds the cloud session start-up script (`hooks/session-start.sh`) and the project's skills (`skills/`: `release`, `ideas-to-issues`, `refresh-site-frames`); follow the matching skill for those tasks.
 - `scripts/` holds the import and generation scripts; `tests/e2e/` the end-to-end tests and their stand-in for the native commands; `.github/` the workflows (`checks.yml` lints and tests every pull request, `build.yml` builds the apps and publishes a release from merged release notes, `issue-template.yml` runs the issue bot), the issue and pull request templates and Dependabot.
