@@ -19,6 +19,8 @@ export class Native {
     this.saved = []
     // dossier rendu par le sélecteur de dossier (library_pick), ou null
     this.pick = null
+    // nom de fichier dont l'écriture échoue (disque plein, accès refusé), ou null
+    this.refuse = null
     this.clock = 1
   }
 
@@ -58,6 +60,7 @@ export class Native {
         return args.base64 ? f.bytes.toString('base64') : f.bytes.toString('utf8')
       }
       case 'library_write': {
+        if (args.name === this.refuse) throw new Error(`${args.name}: access denied`)
         const bytes = args.base64 != null ? Buffer.from(args.base64, 'base64') : Buffer.from(args.text, 'utf8')
         this.folder(args.at).set(args.name, this.entry(bytes))
         return null

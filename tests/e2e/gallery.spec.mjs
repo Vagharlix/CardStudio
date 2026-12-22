@@ -118,3 +118,23 @@ test('Import File accepts several card files at once', async ({ launch, native }
   await expect(galleryCard(page, 'Tide')).toHaveCount(1)
   expect(cardFiles(native)).toEqual(['Ember.cardconjurer', 'Tide.cardconjurer', 'Zoé.cardconjurer'])
 })
+
+test('Import File keeps the cards it saved when one of them cannot be written', async ({ launch, native }) => {
+  const { page } = await launch()
+  await saveToGallery(page, 'Zoé')
+  await expect.poll(() => cardFiles(native)).toEqual(['Zoé.cardconjurer'])
+  const saved = native.readJson('Zoé.cardconjurer')
+  const file = (key) => ({ name: `${key}.cardconjurer`, mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({ ...saved, key })) })
+  native.refuse = 'Tide.cardconjurer'
+
+  await openGallery(page)
+  const input = page.locator('[data-action="import-files"]')
+  await input.setInputFiles([file('Ember'), file('Tide'), file('Ash')])
+
+  await expect(galleryCard(page, 'Ember')).toHaveCount(1)
+  await expect(galleryCard(page, 'Ash')).toHaveCount(1)
+  await expect(galleryCard(page, 'Tide')).toHaveCount(0)
+  expect(cardFiles(native)).toEqual(['Ash.cardconjurer', 'Ember.cardconjurer', 'Zoé.cardconjurer'])
+  // le champ est vidé : choisir à nouveau les mêmes fichiers relance l'import
+  await expect(input).toHaveValue('')
+})
