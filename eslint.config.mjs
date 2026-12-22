@@ -20,7 +20,7 @@ const ENGINE_STATE = ['card', 'selectedTextIndex', 'writingText']
 const APP = [
   'CS_DATA', 'CardStore', 'askCardName', 'blobToBase64', 'bottomInfoEdited', 'dialogConfirm', 'drawCard',
   'drawCardNow', 'drawTextBuffer', 'exportCanvas', 'fillTextBounds', 'loadAvailableCards', 'loadCard',
-  'loadCardFromObject', 'loadScript', 'loadTextOptions', 'migrateLocalStorageCards', 'newCard',
+  'loadCardFromObject', 'loadFramePack', 'loadScript', 'loadTextOptions', 'migrateLocalStorageCards', 'newCard',
   'pendingScripts', 'refreshPresetList', 'renderCurrentCard', 'renderGallery', 'renderPrintList', 'renderWatermarkGallery',
   'saveBlob', 'saveCard', 'saveToGallery', 'serializeCard', 'setDragTarget', 'showView', 'toggleCardBackgroundColor',
 ]
@@ -49,7 +49,7 @@ export default [
     files: ['tests/**/*.mjs'],
     languageOptions: {
       sourceType: 'module',
-      globals: { ...globals.node, ...globals.browser, ...declare(['card', 'pendingScripts', 'previewCanvas', 'previewContext'], 'readonly') },
+      globals: { ...globals.node, ...globals.browser, ...declare(['availableFrames', 'card', 'pendingScripts', 'previewCanvas', 'previewContext'], 'readonly') },
     },
   },
 ]

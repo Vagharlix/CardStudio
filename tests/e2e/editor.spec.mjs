@@ -1,6 +1,6 @@
 // L'éditeur, comme dans un navigateur : le moteur importé, nos remplacements
 // de ses fonctions et un pack de cadres fonctionnent ensemble.
-import { test, expect } from './native.mjs'
+import { test, expect, ready } from './native.mjs'
 
 test('a frame pack loads, its frame goes on the card and the card renders', async ({ launch }) => {
   const { page } = await launch({ app: false })
@@ -25,4 +25,19 @@ test('a frame pack loads, its frame goes on the card and the card renders', asyn
   await expect(async () => {
     expect(await opaquePixels()).toBeGreaterThan(0)
   }).toPass()
+})
+
+test('the default pack keeps the site frames when the interface files load slowly', async ({ launch }) => {
+  const { page } = await launch({ app: false })
+  // le moteur ouvre alors le pack avant que ui/site-frames.js ne soit en place
+  await page.route(/\/js\/app\/ui/, async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500))
+    await route.continue()
+  })
+  await page.reload()
+  await ready(page)
+
+  const siteFrames = await page.evaluate(() => availableFrames.filter((frame) => frame.csExtra).length)
+  expect(siteFrames).toBeGreaterThan(0)
+  await expect(page.locator('#frame-picker .frame-option')).toHaveCount(await page.evaluate(() => availableFrames.length))
 })

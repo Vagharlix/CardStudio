@@ -28,12 +28,20 @@ function currentPackId() {
 	var select = $('#selectFramePack');
 	return select ? select.value : '';
 }
+// Cadres du site qui manquent encore à la liste d'un pack.
+function missingSiteFrames(list) {
+	if (!Array.isArray(list) || list.some(function (f) { return f && f.csExtra; })) return null;
+	return siteFrames[currentPackId()];
+}
+// Sur un démarrage lent, le moteur ouvre le pack par défaut avant que ce module
+// ne remplace loadFramePack() : le rouvrir avec ses cadres du site.
+export function completeDefaultPack() {
+	if (missingSiteFrames(availableFrames)) loadFramePack();
+}
 var engineLoadFramePack = window.loadFramePack;
 window.loadFramePack = function (frameOptions) {
 	var list = frameOptions || availableFrames;
-	if (Array.isArray(list) && !list.some(function (f) { return f && f.csExtra; })) {
-		var site = siteFrames[currentPackId()];
-		if (site) addSiteFrames(list, site);
-	}
+	var site = missingSiteFrames(list);
+	if (site) addSiteFrames(list, site);
 	return engineLoadFramePack(list);
 };

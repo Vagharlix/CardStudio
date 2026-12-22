@@ -6,12 +6,12 @@ import { preloadCardFonts } from './ui/render.js';
 import { initCardGestures } from './ui/drag.js';
 import { initSymbolBar } from './ui/text.js';
 import { initSliders } from './ui/sliders.js';
+import { completeDefaultPack } from './ui/site-frames.js';
 import { initWatermarks } from './ui/watermarks.js';
 import { restoreAutosave, startAutosave, applyCardBack } from './ui/card.js';
 import { initPhoneLayout } from './ui/phone.js';
 import './ui/dialog.js';
 import './ui/views.js';
-import './ui/site-frames.js';
 import './ui/gallery.js';
 
 /* ------------------------------------------------------------------
@@ -39,6 +39,7 @@ async function init() {
 
 	// wait for the default frame pack to be ready
 	await waitFor(function () { return $('#frame-picker .frame-option') && card.text && pendingScripts === 0; }, 10000).catch(function () {});
+	completeDefaultPack();
 	drawTextBuffer();
 	bottomInfoEdited();
 
