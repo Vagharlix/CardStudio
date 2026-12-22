@@ -72,6 +72,7 @@ export class Native {
         this.current = args.token
         return null
       case 'library_backup_sync':
+      case 'open_url':
         return null
       case 'state_get':
         return this.state.has(args.key) ? this.state.get(args.key) : null
@@ -85,8 +86,6 @@ export class Native {
         this.saved.push({ name, kind, bytes: Buffer.from(args.binary ?? args.data, 'base64') })
         return `Downloads/${name}`
       }
-      case 'open_url':
-        return null
       default:
         throw new Error(`unknown command ${cmd}`)
     }
@@ -140,7 +139,6 @@ export const test = base.extend({
         baseURL,
         viewport,
         serviceWorkers: 'block',
-        acceptDownloads: true,
         ...(android ? { userAgent: ANDROID_UA, isMobile: true, hasTouch: true } : {}),
       })
       contexts.push(context)
@@ -148,7 +146,7 @@ export const test = base.extend({
       const page = await context.newPage()
       page.on('pageerror', (e) => errors.push(e.message))
       await page.goto('/')
-      await page.locator('html.ready').waitFor({ state: 'attached' })
+      await ready(page)
       return { page, context, enableApp: () => useNative(context, native) }
     })
     for (const context of contexts) await context.close()

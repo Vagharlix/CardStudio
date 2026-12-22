@@ -376,9 +376,12 @@
 			entry.category = saveFromFile.category || '';
 		}
 		await Store.put(entry);
-		window.currentCardKey = saveFromFile ? window.currentCardKey : cardKey;
-		await loadAvailableCards();
-		if (!saveFromFile) notify('Saved "' + cardKey + '" to your gallery.', 3);
+		// un import de fichiers recharge la liste une seule fois, après la dernière carte
+		if (!saveFromFile) {
+			window.currentCardKey = cardKey;
+			await loadAvailableCards();
+			notify('Saved "' + cardKey + '" to your gallery.', 3);
+		}
 		return cardKey;
 	};
 
