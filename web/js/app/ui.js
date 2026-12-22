@@ -986,7 +986,6 @@
 		if (!result) return;
 		notify('Cards are now saved in ' + result.location.label + '.' + (result.copied ? ' ' + result.copied + ' card' + (result.copied === 1 ? '' : 's') + ' copied there.' : '') + ' ' + result.total + ' card' + (result.total === 1 ? '' : 's') + ' in the gallery.', 8);
 		await loadAvailableCards();
-		renderGallery();
 	};
 	window.renderGallery = async function () {
 		showLibraryLocation();
@@ -1025,7 +1024,6 @@
 				await CardStore.remove(e.key);
 				if (window.currentCardKey === e.key) window.currentCardKey = null;
 				loadAvailableCards();
-				renderGallery();
 			};
 			div.appendChild(img);
 			div.appendChild(h);
@@ -1060,7 +1058,11 @@
 		await loadCardFromObject(entry.data);
 		notify('Preset loaded: "' + key + '". Save it under a new name to keep the original.', 4);
 	};
-	document.addEventListener('cards-changed', function () { refreshPresetList(); });
+	// la galerie affichée suit la liste des cartes (import, suppression, changement de dossier)
+	document.addEventListener('cards-changed', function () {
+		refreshPresetList();
+		if (!$('#view-gallery').classList.contains('hidden')) renderGallery();
+	});
 
 	window.renderPrintList = async function () {
 		var list = (await CardStore.all()).filter(function (e) { return e.image || e.hasImage; });
