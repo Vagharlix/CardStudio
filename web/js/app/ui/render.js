@@ -9,7 +9,8 @@ import { scheduleAutosave } from './card.js';
  * ------------------------------------------------------------------ */
 var engineDrawCard = window.drawCard;
 var drawPending = false;
-export var rotation = 0;
+var rotation = 0;
+export function cardRotation() { return rotation; }
 window.drawCardNow = function () {
 	drawPending = false;
 	engineDrawCard();

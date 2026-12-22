@@ -1,6 +1,6 @@
 // Gestes sur la carte : déplacer et redimensionner l'illustration, le texte, les symboles.
 import { $, $$, num, setNum } from './dom.js';
-import { rotation } from './render.js';
+import { cardRotation } from './render.js';
 import { selectedText, drawTextSoon, updateTextOutline } from './text.js';
 
 /* ------------------------------------------------------------------
@@ -10,12 +10,12 @@ import { selectedText, drawTextSoon, updateTextOutline } from './text.js';
  * ------------------------------------------------------------------ */
 function cardPerScreenPixel() {
 	var rect = previewCanvas.getBoundingClientRect();
-	var shown = rotation % 180 === 0 ? rect.width : rect.height;
+	var shown = cardRotation() % 180 === 0 ? rect.width : rect.height;
 	return cardCanvas.width / shown;
 }
 function screenDeltaToCard(dx, dy) {
 	var lx, ly;
-	switch (rotation) {
+	switch (cardRotation()) {
 		case 90: lx = dy; ly = -dx; break;
 		case 180: lx = -dx; ly = -dy; break;
 		case 270: lx = -dy; ly = dx; break;
@@ -29,7 +29,7 @@ function screenDeltaToCard(dx, dy) {
 function screenPointToCard(px, py) {
 	var rect = previewCanvas.getBoundingClientRect();
 	var u = (px - rect.left) / rect.width, v = (py - rect.top) / rect.height, cu, cv;
-	switch (rotation) {
+	switch (cardRotation()) {
 		case 90: cu = v; cv = 1 - u; break;
 		case 180: cu = 1 - u; cv = 1 - v; break;
 		case 270: cu = 1 - v; cv = u; break;
@@ -78,7 +78,8 @@ var dragTargets = {
 		}
 	}
 };
-export var dragTarget = 'art';
+var dragTarget = 'art';
+export function currentDragTarget() { return dragTarget; }
 window.setDragTarget = function (name) {
 	if (!dragTargets[name]) return;
 	dragTarget = name;

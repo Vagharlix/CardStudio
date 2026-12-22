@@ -1,7 +1,7 @@
 // Texte sélectionné (position, taille, contour) et barre de symboles.
 import { $, escapeHtml, num, setNum } from './dom.js';
-import { rotation } from './render.js';
-import { dragTarget } from './drag.js';
+import { cardRotation } from './render.js';
+import { currentDragTarget } from './drag.js';
 import { syncSliders } from './sliders.js';
 
 export function selectedText() {
@@ -68,7 +68,7 @@ window.loadTextOptions = function (textObject, replace) {
 export function updateTextOutline() {
 	var el = $('#text-outline');
 	if (!el) return;
-	var t = (dragTarget === 'text' && rotation === 0 && !card.landscape) ? selectedText() : null;
+	var t = (currentDragTarget() === 'text' && cardRotation() === 0 && !card.landscape) ? selectedText() : null;
 	if (!t || !previewCanvas.offsetWidth) { el.classList.add('hidden'); return; }
 	var cw = cardCanvas.width, ch = cardCanvas.height;
 	var x = ((t.x || 0) + card.marginX) * card.width / cw, y = ((t.y || 0) + card.marginY) * card.height / ch;

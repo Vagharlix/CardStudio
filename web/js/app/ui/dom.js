@@ -1,7 +1,7 @@
 // Accès au DOM, stockage local et champs numériques, partagés par l'interface.
 
-export var $ = function (sel, root) { return (root || document).querySelector(sel); };
-export var $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
+export const $ = function (sel, root) { return (root || document).querySelector(sel); };
+export const $$ = function (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); };
 export function waitFor(test, timeout) {
 	var start = Date.now();
 	timeout = timeout || 8000;
