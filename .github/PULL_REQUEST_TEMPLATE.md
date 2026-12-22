@@ -12,6 +12,7 @@
 - [ ] Root: `npm run lint`
 - [ ] `src-tauri/`: `cargo fmt --check`, `cargo clippy --all-targets -- -D warnings`, `cargo test --lib`
 - [ ] Android-only Rust code: `cargo clippy --lib --target aarch64-linux-android -- -D warnings`; Kotlin or Android resources: Android build of the branch
+- [ ] Root: `npm run test:e2e`
 - [ ] Web app: changed flow exercised through `npm run serve` in Chromium, desktop and phone widths
 - [ ] Frames or engine: affected packs loaded, frames added, text typed, rendered, no page error
 - [ ] Screenshots of visible changes (light and dark themes, desktop and phone width when both change)

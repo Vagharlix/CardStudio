@@ -7,3 +7,5 @@ User-visible changes merged into `dev` since the last release, moved to `X.Y.Z.m
 ### Changed
 
 ### Fixed
+
+- Cards imported from the Gallery appear right away, without switching views.

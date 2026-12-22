@@ -43,7 +43,7 @@ npx tauri dev
 
 ## Checks
 
-JavaScript (ESLint on `web/js/app/`, `web/sw.js`, `scripts/` and `.github/scripts/`; the imported engine and frame packs are left out):
+JavaScript (ESLint on `web/js/app/`, `web/sw.js`, `scripts/`, `tests/` and `.github/scripts/`; the imported engine and frame packs are left out):
 
 ```bash
 npm run lint
@@ -75,6 +75,16 @@ cargo clippy --lib --target aarch64-linux-android -- -D warnings
 
 The Rust unit tests live next to the code (`#[cfg(test)]` modules of `src/lib.rs` and `src/library.rs`). They prove that file names are sanitized and checked, that the gallery files are written atomically (no temporary file left, overwrite in place), that hidden files are not listed, that the Android copy only adds missing or changed files, and that a file sent as JSON (base64 or byte array) is decoded.
 
+End-to-end tests (Playwright, in Chromium; [tests/e2e/README.md](tests/e2e/README.md) says what each suite proves). The first run needs their browser:
+
+```bash
+npx playwright install --with-deps chromium
+```
+
+```bash
+npm run test:e2e
+```
+
 ## What the CI runs
 
 The *Checks* workflow (`.github/workflows/checks.yml`) runs on every pull request and every push to `dev`:
@@ -85,6 +95,14 @@ npm ci --ignore-scripts
 
 ```bash
 npm run lint
+```
+
+```bash
+npx playwright install --with-deps chromium
+```
+
+```bash
+npm run test:e2e
 ```
 
 And from `src-tauri/`:

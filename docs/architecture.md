@@ -63,7 +63,7 @@ The engine works through global functions. The app changes its behavior by repla
 
 ## CI and publishing
 
-`.github/workflows/checks.yml` (*Checks*) runs on every pull request and push to `dev`: ESLint, `cargo fmt --check`, clippy on desktop and Android (warnings are errors), and the Rust unit tests. SonarQube Cloud analyses each pull request.
+`.github/workflows/checks.yml` (*Checks*) runs on every pull request and push to `dev`: ESLint, the end-to-end tests (`tests/e2e/`: Playwright in Chromium, with a stand-in for the native commands), `cargo fmt --check`, clippy on desktop and Android (warnings are errors), and the Rust unit tests. SonarQube Cloud analyses each pull request.
 
 `.github/workflows/issue-template.yml` closes a new issue whose template sections are missing or empty (except the owner's and collaborators'), and tests that script on the pull requests that change it. Dependabot proposes monthly updates of the actions, npm and cargo dependencies into `dev`, grouped per ecosystem; Tauri is updated by hand.
 
