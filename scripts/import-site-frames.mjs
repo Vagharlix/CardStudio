@@ -115,7 +115,7 @@ if (IMAGES) {
   // (for .svg images too: src.replace('.svg', 'Thumb.png')).
   for (const p of refs) if (/\.(png|svg)$/i.test(p) && !/Thumb\.png$/i.test(p)) wanted.add(p.replace(/\.(png|svg)$/i, 'Thumb.png'));
   const local = (p) => path.join(web, /\.png$/i.test(p) && !KEEP_PNG.has(p) ? p.replace(/\.png$/i, '.webp') : p);
-  const todo = [...wanted].filter((p) => !fs.existsSync(local(p)) || (REFRESH && p.startsWith(REFRESH))).sort();
+  const todo = [...wanted].filter((p) => !fs.existsSync(local(p)) || (REFRESH && p.startsWith(REFRESH)));
   console.log(`images: ${refs.size} referenced + ${mana.size} mana symbols, ${todo.length} to fetch (thumbnails included)`);
   sharp.concurrency(1);
   let got = 0, bytes = 0;
