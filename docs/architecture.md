@@ -45,7 +45,7 @@ The engine works through global functions. The app changes its behavior by repla
 | --- | --- | --- |
 | `assets.js` | `HTMLImageElement.prototype.src` (getter and setter), `setAttribute('src')` | serve `.webp` while every path stays `.png`; read back the address that was asked for |
 | `storage.js` | `saveCard`, `loadCard`, `loadAvailableCards`, `deleteCard`, `deleteSavedCards`, `downloadSavedCards`, `uploadSavedCards` | the gallery lives in files (app) or IndexedDB (browser), not in localStorage |
-| `platform.js` | `HTMLAnchorElement.prototype.click` for `download` links | every download goes through `saveBlob` (native save in the app) |
+| `platform.js` | `HTMLAnchorElement.prototype.click` for `download` links, `notify`, `setSymbol.onerror` | every download goes through `saveBlob` (native save in the app); notifications show text, never HTML |
 | `ui/render.js` | `drawCard`, `drawTextBuffer`, `loadScript`, `bottomInfoEdited`, `loadBottomInfo`, `toggleCardBackgroundColor`, `downloadCard` | one redraw per frame, script loading tracked, legal lines, export with the rotation |
 | `ui/text.js` | `loadTextOptions` | remembers where the frame placed each text, for *Reset position* |
 | `ui/site-frames.js` | `loadFramePack` | site custom frames appended to packs |
@@ -89,6 +89,7 @@ The frame images are embedded in the native binary, so each extra architecture w
 - **Paths stay `.png`**: packs, saved cards and some version scripts compare `img.src` with their own `.png` paths. `assets.js` makes `src` read back the requested address; without it, some scripts reload their image forever.
 - **No binary IPC on Android**: the Android webview cannot send a request body to Rust. Files go as base64 in JSON ([incident](history/ANDROID-SAVE-RCA.md)).
 - **Webview storage is not durable on Android**: IndexedDB writes were lost when the app was closed ([incident](history/GALLERY-LOSS-RCA.md)). Anything that must survive goes through the native file commands.
+- **A card file is untrusted**: it may come from someone else, and the page can call the native commands. The engine loads the scripts a card names (`onload`, `manaSymbols`) and shows its names as HTML, so `loadCardFromObject` first keeps only the scripts of `/js/frames/` and removes `<` from the names (`disarm` in `ui/card.js`). A new use of card data goes through `textContent` or `escapeHtml`.
 - **New module in `web/js/app/ui/`**: add its `modulepreload` line in `web/index.html`. Without it the browser finds the module only after reading `ui.js`, and start-up slows down (measured: about 300 ms for the twelve modules).
 - **`gen/android` is hand-maintained**: `tauri android init` would overwrite `LibraryPlugin.kt`, the launcher icons and the signing setup.
 - **Android-only Rust code** is not compiled by a desktop `cargo check`; check it with `--target aarch64-linux-android`.

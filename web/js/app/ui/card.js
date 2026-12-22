@@ -4,6 +4,27 @@ import { dialog } from './dialog.js';
 import { applyRotation } from './render.js';
 
 /* ------------------------------------------------------------------
+ * Une carte peut venir de quelqu'un d'autre : elle ne doit rien exécuter dans
+ * l'appli, qui a accès aux commandes natives. Le moteur charge les scripts
+ * qu'elle nomme et affiche ses noms en HTML : ne garder que les scripts de
+ * cadres livrés avec l'appli, et des noms sans balise.
+ * ------------------------------------------------------------------ */
+var FRAME_SCRIPT = /^\/js\/frames\/[\w-]+\.js$/;
+function isFrameScript(path) { return typeof path === 'string' && FRAME_SCRIPT.test(path); }
+function plainName(item) {
+	if (item && item.name) item.name = String(item.name).replaceAll('<', '');
+}
+function disarm(card) {
+	if (!isFrameScript(card.onload)) card.onload = null;
+	card.manaSymbols = card.manaSymbols.filter(isFrameScript);
+	Object.values(card.text).forEach(plainName);
+	card.frames.forEach(function (frame) {
+		plainName(frame);
+		(frame.masks || []).forEach(plainName);
+	});
+}
+
+/* ------------------------------------------------------------------
  * Loading a card object into the editor (shared by gallery, presets,
  * imports and autosave). Mirrors the engine's loadCard().
  * ------------------------------------------------------------------ */
@@ -14,6 +35,7 @@ window.loadCardFromObject = async function (obj) {
 	card.text = card.text || {};
 	card.frames = card.frames || [];
 	card.manaSymbols = card.manaSymbols || [];
+	disarm(card);
 	$('#info-number').value = card.infoNumber || '';
 	$('#info-rarity').value = card.infoRarity || '';
 	$('#info-set').value = card.infoSet || '';

@@ -13,3 +13,4 @@ User-visible changes merged into `dev` since the last release, moved to `X.Y.Z.m
 - Cards imported from the Gallery appear right away, without switching views.
 - An import goes on when one of its cards cannot be saved, and names that card.
 - The site's extra frames of the default pack are there even when the app starts slowly.
+- Security: opening a card file received from someone else can no longer run code in the app.
