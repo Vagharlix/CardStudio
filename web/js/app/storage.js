@@ -426,7 +426,7 @@
 	window.uploadSavedCards = function (event) {
 		var files = Array.prototype.slice.call((event.target && event.target.files) || []);
 		if (!files.length) return;
-		var count = 0;
+		var count = 0, failed = [];
 		(async function () {
 			for (var f = 0; f < files.length; f++) {
 				var items;
@@ -435,13 +435,19 @@
 				for (var i = 0; i < items.length; i++) {
 					var it = items[i];
 					if (!it || !it.data) continue;
-					await saveCard({ key: it.key, data: it.data, category: it.category });
-					count++;
+					// une carte refusée (écriture impossible) n'arrête pas l'import des suivantes
+					try {
+						await saveCard({ key: it.key, data: it.data, category: it.category });
+						count++;
+					} catch {
+						failed.push(it.key);
+					}
 				}
 			}
 			event.target.value = '';
 			await loadAvailableCards();
-			notify('Imported ' + count + ' card' + (count === 1 ? '' : 's') + '. Open them from the Gallery.', 4);
+			notify('Imported ' + count + ' card' + (count === 1 ? '' : 's') + '. Open them from the Gallery.' +
+				(failed.length ? ' Could not save: ' + failed.join(', ') + '.' : ''), failed.length ? 10 : 4);
 		})();
 	};
 
