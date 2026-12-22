@@ -86,7 +86,9 @@ test('a saved Saga still opens with the script of its frame', async ({ launch, n
   await expect.poll(() => native.files('app')).toContain('Tide.cardconjurer')
   expect(native.readJson('Tide.cardconjurer').data.onload).toBe('/js/frames/versionSaga.js')
 
-  // sans la carte en cours, que l'appli rouvrirait d'elle-même
+  // sans la carte en cours, que l'appli rouvrirait d'elle-même (et que la
+  // première fenêtre, encore ouverte, enregistrerait à nouveau)
+  await first.context.close()
   native.state.delete('autosave')
   const { page } = await launch()
   await expect(page.locator('#creator-menu-saga')).toHaveCount(0)
@@ -94,4 +96,51 @@ test('a saved Saga still opens with the script of its frame', async ({ launch, n
   await galleryCard(page, 'Tide').locator('[data-action="edit"]').click()
   await expect(page.locator('#creator-menu-saga')).toHaveCount(1)
   await expect.poll(() => page.evaluate(() => card.version)).toBe('sagaRegular')
+})
+
+// remplit le champ « set code » du filigrane, et note les SVG insérés dans la page
+async function askWatermark(page, value) {
+  await page.evaluate(() => {
+    window.insertedSvg = []
+    new MutationObserver((changes) => {
+      for (const node of changes.flatMap((change) => [...change.addedNodes])) if (node.localName === 'svg') window.insertedSvg.push(node.outerHTML)
+    }).observe(document.body, { childList: true })
+  })
+  await page.locator('[data-tab="watermark"]').filter({ visible: true }).first().click()
+  await page.locator('#watermark-set-code').fill(value)
+  await page.locator('#watermark-set-code').press('Enter')
+}
+
+test('a watermark from another site is only an image', async ({ launch }) => {
+  const { page, context } = await launch()
+  await context.route('https://images.example/**', (route) => route.fulfill({
+    contentType: 'image/svg+xml',
+    headers: { 'access-control-allow-origin': '*' },
+    body: '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40"/><image href="data:," onerror="window.ran = true"/></svg>',
+  }))
+  await askWatermark(page, 'https://images.example/logo.svg')
+
+  await expect.poll(() => page.evaluate(() => watermark.complete && watermark.width)).toBe(40)
+  expect(await page.evaluate(() => [window.insertedSvg, window.ran])).toEqual([[], undefined])
+})
+
+test('a set code gives the symbol shipped with the app, without the network', async ({ launch }) => {
+  const { page, context } = await launch()
+  const asked = []
+  await context.route(/jsdelivr/, (route) => {
+    asked.push(route.request().url())
+    return route.abort()
+  })
+  await askWatermark(page, 'WAR')
+
+  // le symbole recadré par le moteur
+  await expect.poll(() => page.evaluate(() => watermark.src)).toContain('data:image/svg+xml')
+  expect(asked).toEqual([])
+
+  // un champ vidé ou un code mal tapé garde le filigrane en place
+  for (const value of ['', 'war.']) {
+    await page.locator('#watermark-set-code').fill(value)
+    await page.locator('#watermark-set-code').press('Enter')
+    expect(await page.evaluate(() => watermark.src)).toContain('data:image/svg+xml')
+  }
 })

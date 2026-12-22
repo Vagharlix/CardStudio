@@ -49,7 +49,7 @@ export default [
     files: ['tests/**/*.mjs'],
     languageOptions: {
       sourceType: 'module',
-      globals: { ...globals.node, ...globals.browser, ...declare(['availableFrames', 'card', 'loadScript', 'pendingScripts', 'previewCanvas', 'previewContext', 'uploadSetSymbol'], 'readonly') },
+      globals: { ...globals.node, ...globals.browser, ...declare(['availableFrames', 'card', 'loadScript', 'pendingScripts', 'previewCanvas', 'previewContext', 'uploadSetSymbol', 'watermark'], 'readonly') },
     },
   },
 ]
