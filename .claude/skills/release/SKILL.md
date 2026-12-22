@@ -22,14 +22,12 @@ Merging `docs/releases/X.Y.Z.md` into `dev`, with the version bump, publishes `v
 
 ## 3. Bump the version
 
-The same `X.Y.Z` in `package.json`, `package-lock.json` (its two `version` fields of the root package), `src-tauri/tauri.conf.json`, `src-tauri/Cargo.toml` and the `card-studio` entry of `src-tauri/Cargo.lock`.
-
-Check: `grep -rn '"version"' package.json src-tauri/tauri.conf.json`, `grep -n '^version' src-tauri/Cargo.toml`, `grep -n -A1 'name = "card-studio"' src-tauri/Cargo.lock`.
+`version` in `src-tauri/tauri.conf.json`, the only place that holds it: the packages, the Android version code, the footer and the release tag derive from it.
 
 ## 4. Pull request
 
 - A `claude/release-X.Y.Z` branch from `origin/dev`, one commit `chore(release): vX.Y.Z`, a draft pull request to `dev` titled `chore(release): vX.Y.Z`, with the notes in its body.
-- Checks: `npm run lint`, `cargo test --lib` in `src-tauri/` (the version moved), the CI and the merge gate of [AGENTS.md](../../../AGENTS.md#reviewable-pull-requests).
+- Checks: the CI and the merge gate of [AGENTS.md](../../../AGENTS.md#reviewable-pull-requests).
 - Before asking the owner, say in French what the release contains and that merging it publishes it.
 - Merge only on the owner's "fusionne".
 
