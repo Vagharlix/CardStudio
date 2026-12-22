@@ -21,12 +21,14 @@ test('editing a saved card and saving it under the same name overwrites its file
   const { page } = await launch()
   await saveToGallery(page, 'Zoé')
   await expect.poll(() => native.files()).toEqual(['Zoé.cardconjurer', 'Zoé.jpg'])
-  const imageBefore = native.folder('app').get('Zoé.jpg').bytes
+  const imageWrite = native.folder('app').get('Zoé.jpg').modified
 
   await openGallery(page)
   await galleryCard(page, 'Zoé').locator('[data-action="edit"]').click()
   await expect(page.locator('#view-editor')).toBeVisible()
   await page.locator('[data-tab="text"]').click()
+  // deuxième texte de la carte : le titre
+  await page.locator('#text-options > *').nth(1).click()
   await page.locator('#text-editor').fill('Ember Wyrm')
 
   // le nom proposé est celui de la carte ouverte : on enregistre par-dessus
@@ -36,7 +38,8 @@ test('editing a saved card and saving it under the same name overwrites its file
 
   await expect.poll(() => native.readJson('Zoé.cardconjurer').data.text.title.text).toBe('Ember Wyrm')
   expect(native.files()).toEqual(['Zoé.cardconjurer', 'Zoé.jpg'])
-  expect(native.folder('app').get('Zoé.jpg').bytes.equals(imageBefore)).toBe(false)
+  // l'image est réécrite juste après le fichier de la carte
+  await expect.poll(() => native.folder('app').get('Zoé.jpg').modified).toBeGreaterThan(imageWrite)
   await openGallery(page)
   await expect(page.locator('#gallery-grid [data-card]')).toHaveCount(1)
 })

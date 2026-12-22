@@ -164,8 +164,12 @@ export async function ready(page) {
 // « Save and Update Gallery », sous le nom donné
 export async function saveToGallery(page, name, category = '') {
   await page.locator('[data-action="save-to-gallery"]').filter({ visible: true }).first().click()
-  await page.locator('#dialog [data-field="name"]').fill(name)
-  await page.locator('#dialog [data-field="category"]').fill(category)
+  // la fenêtre donne le focus au champ du nom juste après s'être ouverte :
+  // l'attendre, sinon la saisie suivante peut finir dans ce champ
+  const nameField = page.locator('#dialog [data-field="name"]')
+  await expect(nameField).toBeFocused()
+  await nameField.fill(name)
+  if (category) await page.locator('#dialog [data-field="category"]').fill(category)
   await page.locator('#dialog-ok').click()
   await expect(page.locator('#dialog')).toBeHidden()
 }
