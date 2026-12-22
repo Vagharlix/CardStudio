@@ -12,7 +12,11 @@
 // Run it after scripts/import-engine.mjs, which writes an older card-fonts.css.
 //
 // Usage: node scripts/import-site-frames.mjs [--scripts-only | --images-only | --fonts-only]
+//                                            [--refresh /img/frames/<folder>/]
 //        (needs Internet)
+//
+// --refresh retélécharge les images du dossier donné que l'appli a déjà : le
+// site remplace parfois les images d'un pack en même temps que leur position.
 import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
@@ -26,6 +30,8 @@ const only = ['scripts', 'images', 'fonts'].find((k) => process.argv.includes('-
 const SCRIPTS = !only || only === 'scripts';
 const IMAGES = !only || only === 'images';
 const FONTS = !only || only === 'fonts';
+const refreshAt = process.argv.indexOf('--refresh');
+const REFRESH = refreshAt > 0 ? process.argv[refreshAt + 1] : null;
 const KEEP_PNG = new Set(['/img/blank.png', '/img/black.png', '/img/blankThumb.png', '/img/blackThumb.png']);
 const SAFE_SCRIPT = /^[A-Za-z0-9_.,()&+-]+\.js$/;
 const SAFE_IMG = /^\/img\/[A-Za-z0-9_ .,()&+'!-]+(\/[A-Za-z0-9_ .,()&+'!-]+)*\.(png|svg|jpg|jpeg|webp|gif)$/i;
@@ -70,13 +76,15 @@ if (SCRIPTS) {
 
 // ---------------------------------------------------------------- images
 if (IMAGES) {
-  const refs = new Set(), dynamic = new Set();
+  const refs = new Set(), frames = new Set(), dynamic = new Set();
   for (const f of fs.readdirSync(framesDir).filter((n) => n.endsWith('.js'))) {
     const text = fs.readFileSync(path.join(framesDir, f), 'utf8');
     for (const m of text.matchAll(/(['"`])(\/?img\/[^'"`\n]*?)\1/g)) {
       const p = ('/' + m[2]).replace(/\/{2,}/g, '/');
       if (SAFE_IMG.test(p)) refs.add(p); else dynamic.add(f + ': ' + p);
     }
+    // cadres proposés par le pack : {name:'…', src:'…'}
+    if (f.startsWith('pack')) for (const m of text.matchAll(/\{name: ?(['"]).*?\1, ?src: ?(['"])(\/img\/.*?)\2/g)) frames.add(m[3]);
   }
   // Mana symbols: loadManaSymbols(['dir/name', ['dir/x.png', 'backSuffix', count], ...])
   // loads /img/manaSymbols/<path>(.svg unless .png), plus "back<i><suffix>" images.
@@ -107,7 +115,7 @@ if (IMAGES) {
   // (for .svg images too: src.replace('.svg', 'Thumb.png')).
   for (const p of refs) if (/\.(png|svg)$/i.test(p) && !/Thumb\.png$/i.test(p)) wanted.add(p.replace(/\.(png|svg)$/i, 'Thumb.png'));
   const local = (p) => path.join(web, /\.png$/i.test(p) && !KEEP_PNG.has(p) ? p.replace(/\.png$/i, '.webp') : p);
-  const todo = [...wanted].filter((p) => !fs.existsSync(local(p))).sort();
+  const todo = [...wanted].filter((p) => !fs.existsSync(local(p)) || (REFRESH && p.startsWith(REFRESH))).sort();
   console.log(`images: ${refs.size} referenced + ${mana.size} mana symbols, ${todo.length} to fetch (thumbnails included)`);
   sharp.concurrency(1);
   let got = 0, bytes = 0;
@@ -130,6 +138,16 @@ if (IMAGES) {
     got++;
     bytes += fs.statSync(to).size;
   });
+  // Sans vignette, le choix des cadres masque l'image : la réduire ici, à la
+  // taille des autres vignettes.
+  for (const p of notOnSite.filter((n) => /Thumb\.png$/i.test(n))) {
+    const image = p.replace(/Thumb\.png$/i, '.png');
+    const full = local(image);
+    if (!frames.has(image) || !full.endsWith('.webp') || !fs.existsSync(full)) continue;
+    await sharp(full).resize({ width: 120, height: 120, fit: 'inside' })
+      .webp({ quality: 82, alphaQuality: 100, smartSubsample: true, effort: 4 }).toFile(local(p));
+    console.log('  thumbnail made from its image: ' + p);
+  }
   const thumbsMissing = notOnSite.filter((p) => /Thumb\.png$/i.test(p));
   const fullMissing = notOnSite.filter((p) => !/Thumb\.png$/i.test(p));
   console.log(`  downloaded ${got} (${(bytes / 1048576).toFixed(1)} MB); not on the site: ${fullMissing.length} images, ${thumbsMissing.length} thumbnails`);
