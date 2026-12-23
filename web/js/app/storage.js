@@ -448,7 +448,7 @@
 			await loadAvailableCards();
 			notify('Imported ' + count + ' card' + (count === 1 ? '' : 's') + '. Open them from the Gallery.' +
 				(failed.length ? ' Could not save: ' + failed.join(', ') + '.' : ''), failed.length ? 10 : 4);
-		})();
+		})().catch(function (e) { notify('Could not finish the import: ' + e, 8); });
 	};
 
 	// One-time migration of cards saved by the engine in localStorage.

@@ -472,6 +472,24 @@ pub async fn library_info<R: Runtime>(app: AppHandle<R>) -> Result<Location, Str
     current_location(&app).await
 }
 
+/// Lance un accès disque hors des fils qui exécutent les commandes async.
+async fn blocking<T: Send + 'static>(
+    work: impl FnOnce() -> Result<T, String> + Send + 'static,
+) -> Result<T, String> {
+    tauri::async_runtime::spawn_blocking(work)
+        .await
+        .map_err(|e| e.to_string())?
+}
+
+/// Crée le dossier choisi et vérifie qu'on peut y écrire : échouer ici plutôt
+/// qu'à la première sauvegarde.
+#[cfg(not(target_os = "android"))]
+fn prepare_dir(dir: &Path) -> Result<(), String> {
+    fs::create_dir_all(dir).map_err(|e| format!("{}: {e}", dir.display()))?;
+    dir_write(dir, "card-studio-write-test.tmp", b"ok")?;
+    dir_delete(dir, "card-studio-write-test.tmp")
+}
+
 /// Lets the user pick a folder. Does not switch to it: the app first copies
 /// the cards over, then calls `library_use`.
 #[tauri::command]
@@ -501,10 +519,8 @@ pub async fn library_pick<R: Runtime>(app: AppHandle<R>) -> Result<Option<Locati
             return Ok(None);
         };
         let path = chosen.into_path().map_err(|e| e.to_string())?;
-        fs::create_dir_all(&path).map_err(|e| format!("{}: {e}", path.display()))?;
-        // fail now rather than on the first save
-        dir_write(&path, "card-studio-write-test.tmp", b"ok")?;
-        dir_delete(&path, "card-studio-write-test.tmp")?;
+        let dir = path.clone();
+        blocking(move || prepare_dir(&dir)).await?;
         Ok(Some(Location {
             label: path.display().to_string(),
             token: path.display().to_string(),
@@ -665,6 +681,15 @@ pub async fn library_backup_sync<R: Runtime>(app: AppHandle<R>) -> Result<u32, S
     result
 }
 
+/// Contenu d'un réglage ; `None` s'il n'a jamais été enregistré.
+fn read_state(dir: &Path, name: &str) -> Result<Option<String>, String> {
+    match fs::read(dir.join(name)) {
+        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{name}: {e}")),
+    }
+}
+
 /// Small app settings kept in the private data folder.
 #[tauri::command]
 pub async fn state_get<R: Runtime>(
@@ -673,11 +698,7 @@ pub async fn state_get<R: Runtime>(
 ) -> Result<Option<String>, String> {
     let dir = state_dir(&app)?;
     let name = format!("{}.json", check_state_key(&key)?);
-    match fs::read(dir.join(&name)) {
-        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(format!("{name}: {e}")),
-    }
+    blocking(move || read_state(&dir, &name)).await
 }
 
 /// Saves a setting; `value` none deletes it.

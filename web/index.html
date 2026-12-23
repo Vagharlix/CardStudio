@@ -64,11 +64,11 @@
 		<div id='frame-element-editor' class='frame-element-editor'>
 			<h2 class='frame-element-editor-title'>Frame Image Editor</h2>
 			<h2 class='frame-element-editor-close' onclick='this.parentElement.classList.remove("opened");'>&times;</h2>
-			<div><h5 class='input-description'>X</h5><input id='frame-editor-x' class='input' type='number' placeholder='X' step='1'></div>
-			<div><h5 class='input-description'>Y</h5><input id='frame-editor-y' class='input' type='number' placeholder='Y' step='1'></div>
-			<div><h5 class='input-description'>Width</h5><input id='frame-editor-width' class='input' type='number' placeholder='Width' step='1'></div>
-			<div><h5 class='input-description'>Height</h5><input id='frame-editor-height' class='input' type='number' placeholder='Height' step='1'></div>
-			<div><h5 class='input-description'>Opacity</h5><input id='frame-editor-opacity' class='input' type='number' placeholder='Opacity' max='100' min='0' step='1'></div>
+			<div><h5 class='input-description'>X</h5><input id='frame-editor-x' aria-label='Frame X' class='input' type='number' placeholder='X' step='1'></div>
+			<div><h5 class='input-description'>Y</h5><input id='frame-editor-y' aria-label='Frame Y' class='input' type='number' placeholder='Y' step='1'></div>
+			<div><h5 class='input-description'>Width</h5><input id='frame-editor-width' aria-label='Frame width' class='input' type='number' placeholder='Width' step='1'></div>
+			<div><h5 class='input-description'>Height</h5><input id='frame-editor-height' aria-label='Frame height' class='input' type='number' placeholder='Height' step='1'></div>
+			<div><h5 class='input-description'>Opacity</h5><input id='frame-editor-opacity' aria-label='Frame opacity' class='input' type='number' placeholder='Opacity' max='100' min='0' step='1'></div>
 			<div>
 				<h5 class='input-description'>Erase</h5>
 				<label class='checkbox-container input'>Erase Card<input id='frame-editor-erase' type='checkbox'><span class='checkmark'></span></label>
@@ -79,34 +79,34 @@
 			</div>
 			<div>
 				<label class='checkbox-container input'>Color Overlay<input id='frame-editor-color-overlay-check' type='checkbox'><span class='checkmark'></span></label>
-				<input id='frame-editor-color-overlay' class='input' type='color' value='#000000'>
+				<input id='frame-editor-color-overlay' aria-label='Overlay color' class='input' type='color' value='#000000'>
 			</div>
 			<div class="hsl-block">
 				<h5 class='input-description'>HSL Adjustments (Hue, Saturation, Lightness)</h5>
-				<input id='frame-editor-hsl-hue-slider' class='input' type='range' min='-180' max='180' value='0' step='1'>
-				<input id='frame-editor-hsl-hue' class='input' type='number' min='-180' max='180' value='0' step='1'>
-				<input id='frame-editor-hsl-saturation-slider' class='input' type='range' min='-100' max='100' value='0' step='1'>
-				<input id='frame-editor-hsl-saturation' class='input' type='number' min='-100' max='100' value='0' step='1'>
-				<input id='frame-editor-hsl-lightness-slider' class='input' type='range' min='-100' max='100' value='0' step='1'>
-				<input id='frame-editor-hsl-lightness' class='input' type='number' min='-100' max='100' value='0' step='1'>
+				<input id='frame-editor-hsl-hue-slider' aria-label='Hue slider' class='input' type='range' min='-180' max='180' value='0' step='1'>
+				<input id='frame-editor-hsl-hue' aria-label='Hue' class='input' type='number' min='-180' max='180' value='0' step='1'>
+				<input id='frame-editor-hsl-saturation-slider' aria-label='Saturation slider' class='input' type='range' min='-100' max='100' value='0' step='1'>
+				<input id='frame-editor-hsl-saturation' aria-label='Saturation' class='input' type='number' min='-100' max='100' value='0' step='1'>
+				<input id='frame-editor-hsl-lightness-slider' aria-label='Lightness slider' class='input' type='range' min='-100' max='100' value='0' step='1'>
+				<input id='frame-editor-hsl-lightness' aria-label='Lightness' class='input' type='number' min='-100' max='100' value='0' step='1'>
 			</div>
 			<div>
 				<h5 class='input-description'>Select and remove masks</h5>
-				<select id='frame-editor-masks' class='input margin-bottom'></select>
+				<select id='frame-editor-masks' aria-label='Masks of this frame' class='input margin-bottom'></select>
 				<button onclick='frameElementMaskRemoved();' class='input btn-red'>Remove mask</button>
 			</div>
 			<div class='drop-area'>
 				<h5 class='margin-bottom padding input-description'>Drag and drop masks to add</h5>
-				<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' oninput='uploadFiles(event.target.files, uploadMaskOption);' data-dropFunction='uploadMaskOption' data-otherParams=''>
+				<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' aria-label='Mask images' oninput='uploadFiles(event.target.files, uploadMaskOption);' data-dropFunction='uploadMaskOption' data-otherParams=''>
 			</div>
 		</div>
 		<div id='textbox-editor' class='textbox-editor'>
 			<h2 class='textbox-editor-title'>Textbox Editor</h2>
 			<h2 class='textbox-editor-close' onclick='this.parentElement.classList.remove("opened");'>&times;</h2>
-			<div><h5 class='input-description'>X</h5><input id='textbox-editor-x' class='input' type='number' placeholder='X' step='1'></div>
-			<div><h5 class='input-description'>Y</h5><input id='textbox-editor-y' class='input' type='number' placeholder='Y' step='1'></div>
-			<div><h5 class='input-description'>Width</h5><input id='textbox-editor-width' class='input' type='number' placeholder='Width' step='1'></div>
-			<div><h5 class='input-description'>Height</h5><input id='textbox-editor-height' class='input' type='number' placeholder='Height' step='1'></div>
+			<div><h5 class='input-description'>X</h5><input id='textbox-editor-x' aria-label='Textbox X' class='input' type='number' placeholder='X' step='1'></div>
+			<div><h5 class='input-description'>Y</h5><input id='textbox-editor-y' aria-label='Textbox Y' class='input' type='number' placeholder='Y' step='1'></div>
+			<div><h5 class='input-description'>Width</h5><input id='textbox-editor-width' aria-label='Textbox width' class='input' type='number' placeholder='Width' step='1'></div>
+			<div><h5 class='input-description'>Height</h5><input id='textbox-editor-height' aria-label='Textbox height' class='input' type='number' placeholder='Height' step='1'></div>
 		</div>
 
 		<div class='creator-grid'>
@@ -148,7 +148,7 @@
 						<div class='readable-background panel'>
 							<h4 class="sec-title">Select a frame group or search one</h4>
 							<div class='input-grid three margin-bottom'>
-								<select id='selectFrameGroup' onchange='loadScript("/js/frames/group" + this.value + ".js")' class='input'>
+								<select id='selectFrameGroup' aria-label='Frame group' onchange='loadScript("/js/frames/group" + this.value + ".js")' class='input'>
 									<option disabled>Standard Frames</option>
 									<option value='Standard-3'>Regular</option>
 									<option value='Token-2'>Tokens</option>
@@ -169,8 +169,8 @@
 									<option disabled>Other Games</option>
 									<option value='FleshAndBlood'>Flesh and Blood</option>
 								</select>
-								<select id='selectFramePack' onchange='loadScript("/js/frames/pack" + this.value + ".js")' class='input'></select>
-								<div class="autocomplete"><input id='frameSearch' onchange="frameSearch(this.value)" type='text' class='input' placeholder='Search Frames...'></div>
+								<select id='selectFramePack' aria-label='Frame pack' onchange='loadScript("/js/frames/pack" + this.value + ".js")' class='input'></select>
+								<div class="autocomplete"><input id='frameSearch' aria-label='Search frames' onchange="frameSearch(this.value)" type='text' class='input' placeholder='Search Frames...'></div>
 							</div>
 							<div class='input-grid three'>
 								<button id='loadFrameVersion' class='input btn-red'>Load Frame Version</button>
@@ -186,10 +186,10 @@
 							<div class='input-grid'>
 								<div class='drop-area'>
 									<h5 class='input-description'>Drag and drop or browse</h5>
-									<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' oninput='uploadFiles(event.target.files, uploadFrameOption);' data-dropFunction='uploadFrameOption' data-otherParams=''>
+									<input type='file' multiple accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' aria-label='Frame images' oninput='uploadFiles(event.target.files, uploadFrameOption);' data-dropFunction='uploadFrameOption' data-otherParams=''>
 								</div>
 								<div class="url-cell">
-									<input type='url' placeholder='Via URL' class='input' onchange='imageURL(this.value, uploadFrameOption);'>
+									<input type='url' placeholder='Via URL' class='input' aria-label='Frame image URL' onchange='imageURL(this.value, uploadFrameOption);'>
 								</div>
 							</div>
 						</div>
@@ -215,7 +215,7 @@
 						</div>
 						<div class='readable-background panel'>
 							<h4 class="sec-title">Automatically update frame</h4>
-							<select id="autoFrame" class="input" onchange="setAutoFrame()">
+							<select id="autoFrame" aria-label="Automatic frame" class="input" onchange="setAutoFrame()">
 								<option value="false">Disabled</option>
 								<option value="M15Regular-1">Regular</option>
 								<option value="M15BoxTopper">Extended Art</option>
@@ -262,7 +262,7 @@
 						</div>
 						<div class='readable-background panel'>
 							<h4 class="sec-title">Enter card text</h4>
-							<textarea id='text-editor' class='input margin-bottom' oninput='textEdited();'></textarea>
+							<textarea id='text-editor' aria-label='Card text' class='input margin-bottom' oninput='textEdited();'></textarea>
 							<div class='input-grid two margin-bottom'>
 								<button class='input btn-red' onclick="toggleTextTag('i');">Italic</button>
 								<button class='input btn-red' onclick="toggleTextTag('bold');">Bold</button>
@@ -365,10 +365,10 @@
 							<div class='input-grid margin-bottom'>
 								<div class='drop-area'>
 									<h5 class='input-description'>Drag and drop or browse</h5>
-									<input type='file' accept='.png, .svg, .jpg, .jpeg, .bmp, .webp, .gif' class='input' oninput='uploadFiles(event.target.files, uploadArt, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");' data-dropFunction='uploadArt' data-otherParams='autoFit'>
+									<input type='file' accept='.png, .svg, .jpg, .jpeg, .bmp, .webp, .gif' class='input' aria-label='Art image' oninput='uploadFiles(event.target.files, uploadArt, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");' data-dropFunction='uploadArt' data-otherParams='autoFit'>
 								</div>
 								<div class="url-cell">
-									<input type='url' placeholder='Via URL' class='input margin-bottom' onchange='uploadArt(this.value, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");'>
+									<input type='url' placeholder='Via URL' class='input margin-bottom' aria-label='Art image URL' onchange='uploadArt(this.value, document.querySelector("#art-update-autofit").checked ? "autoFit" : "");'>
 									<label class='checkbox-container input'>Autofit when setting art
 										<input id='art-update-autofit' type='checkbox' onchange='setAutofit();'>
 										<span class='checkmark'></span>
@@ -376,11 +376,11 @@
 								</div>
 							</div>
 							<h5 class='input-description'>Or enter a card name <span class="online-tag">online</span></h5>
-							<input id='art-name' type='text' placeholder='Enter Card Name' class='input margin-bottom' onchange="fetchScryfallData(this.value, artFromScryfall, 'art');">
+							<input id='art-name' aria-label='Card name to find art' type='text' placeholder='Enter Card Name' class='input margin-bottom' onchange="fetchScryfallData(this.value, artFromScryfall, 'art');">
 							<h5 class='input-description'>Select a specific card art to load</h5>
-							<select class='input margin-bottom' id='art-index' onchange='changeArtIndex();'></select>
+							<select class='input margin-bottom' id='art-index' aria-label='Card art' onchange='changeArtIndex();'></select>
 							<h5 class='input-description'>And credit the artist</h5>
-							<input id='art-artist' type='text' class='input' oninput='artistEdited(this.value);' placeholder='Artist'>
+							<input id='art-artist' aria-label='Artist' type='text' class='input' oninput='artistEdited(this.value);' placeholder='Artist'>
 						</div>
 						<div class='readable-background panel'>
 							<h4 class="sec-title">Position/scale your art (X, Y, Scale, Rotation)</h4>
@@ -417,8 +417,8 @@
 						<div class='readable-background panel'>
 							<h4 class="sec-title">Enter a set code / rarity</h4>
 							<div class='input-grid three margin-bottom'>
-								<input id='set-symbol-code' type='text' placeholder='Set Code (ex: MH3)' class='input' onchange='fetchSetSymbol();' list="set-code-list">
-								<select id='set-symbol-rarity' class='input' onchange='fetchSetSymbol();'>
+								<input id='set-symbol-code' aria-label='Set code' type='text' placeholder='Set Code (ex: MH3)' class='input' onchange='fetchSetSymbol();' list="set-code-list">
+								<select id='set-symbol-rarity' aria-label='Set symbol rarity' class='input' onchange='fetchSetSymbol();'>
 									<option value='c'>Common</option>
 									<option value='u'>Uncommon</option>
 									<option value='r'>Rare</option>
@@ -426,7 +426,7 @@
 									<option value='s'>Special</option>
 									<option value='t'>Timeshifted</option>
 								</select>
-								<select id='set-symbol-source' class='input' onchange='fetchSetSymbol();'>
+								<select id='set-symbol-source' aria-label='Set symbol source' class='input' onchange='fetchSetSymbol();'>
 									<option value='cardconjurer'>Built-in (offline)</option>
 									<option value='gatherer'>Gatherer (online)</option>
 									<option value='hexproof'>Hexproof.io (online)</option>
@@ -444,10 +444,10 @@
 							<div class='input-grid'>
 								<div class='drop-area'>
 									<h5 class='input-description'>Drag and drop or browse</h5>
-									<input type='file' accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' oninput='uploadFiles(event.target.files, uploadSetSymbol, "resetSetSymbol");' data-dropFunction='uploadSetSymbol' data-otherParams='resetSetSymbol'>
+									<input type='file' accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' aria-label='Set symbol image' oninput='uploadFiles(event.target.files, uploadSetSymbol, "resetSetSymbol");' data-dropFunction='uploadSetSymbol' data-otherParams='resetSetSymbol'>
 								</div>
 								<div class="url-cell">
-									<input type='url' placeholder='Via URL' class='input' onchange='imageURL(this.value, uploadSetSymbol, "resetSetSymbol");'>
+									<input type='url' placeholder='Via URL' class='input' aria-label='Set symbol image URL' onchange='imageURL(this.value, uploadSetSymbol, "resetSetSymbol");'>
 								</div>
 							</div>
 						</div>
@@ -489,8 +489,8 @@
 						</div>
 						<div class='readable-background panel'>
 							<h4 class="sec-title italic">Or choose by category</h4>
-							<select id="watermark-category" class='input margin-bottom' onchange='renderWatermarkGallery()'></select>
-							<select id="watermark-lore" class='hidden' aria-hidden="true" tabindex="-1">
+							<select id="watermark-category" aria-label="Watermark category" class='input margin-bottom' onchange='renderWatermarkGallery()'></select>
+							<select id="watermark-lore" aria-label="Watermark" class='hidden' aria-hidden="true" tabindex="-1">
 								<option disabled>General</option>
 								<option value="/img/watermarks/planeswalker.svg">Planeswalker</option>
 								<option value="/img/watermarks/desparked-planeswalker.svg">Desparked Planeswalker</option>
@@ -559,17 +559,17 @@
 							<div class='input-grid margin-bottom'>
 								<div class='drop-area'>
 									<h5 class='input-description'>Drag and drop or browse</h5>
-									<input type='file' accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' oninput='uploadFiles(event.target.files, uploadWatermark, "resetWatermark");' data-dropFunction='uploadWatermark' data-otherParams='resetWatermark'>
+									<input type='file' accept='.png, .svg, .jpg, .jpeg, .bmp, .webp' class='input' aria-label='Watermark image' oninput='uploadFiles(event.target.files, uploadWatermark, "resetWatermark");' data-dropFunction='uploadWatermark' data-otherParams='resetWatermark'>
 								</div>
 								<div class="url-cell">
-									<input type='url' placeholder='Via URL' class='input margin-bottom' onchange='imageURL(this.value, uploadWatermark, "resetWatermark");'>
+									<input type='url' placeholder='Via URL' class='input margin-bottom' aria-label='Watermark image URL' onchange='imageURL(this.value, uploadWatermark, "resetWatermark");'>
 									<input type='text' id='watermark-set-code' aria-label='Watermark set code' placeholder='Via Set Code (ex: war)' class='input' onchange='getSetSymbolWatermark(this.value.trim().toLowerCase());'>
 								</div>
 							</div>
 							<h4 class="sec-title italic">Adjustments</h4>
 							<div class='color-row margin-bottom'>
-								<input class='color-wheel' type='color' title='Custom left color' value='#b79d58' onchange='watermarkLeftColor(this.value);'>
-								<select class='input' id='watermark-left' onchange='watermarkLeftColor(this.value);'>
+								<input class='color-wheel' type='color' aria-label='Custom left color' title='Custom left color' value='#b79d58' onchange='watermarkLeftColor(this.value);'>
+								<select class='input' id='watermark-left' aria-label='Left color' onchange='watermarkLeftColor(this.value);'>
 									<option value="none">None</option>
 									<option value="default">Actual Image</option>
 									<option value="#b79d58" selected="selected">White</option>
@@ -583,7 +583,7 @@
 									<option value="#ffffff">True White</option>
 									<option value="#000000">True Black</option>
 								</select>
-								<select class='input' id='watermark-right' onchange='watermarkRightColor(this.value);'>
+								<select class='input' id='watermark-right' aria-label='Right color' onchange='watermarkRightColor(this.value);'>
 									<option value="none" selected="selected">None</option>
 									<option value="default">Actual Image</option>
 									<option value="#b79d58">White</option>
@@ -597,7 +597,7 @@
 									<option value="#ffffff">True White</option>
 									<option value="#000000">True Black</option>
 								</select>
-								<input class='color-wheel' type='color' title='Custom right color' value='#8cacc5' onchange='watermarkRightColor(this.value);'>
+								<input class='color-wheel' type='color' aria-label='Custom right color' title='Custom right color' value='#8cacc5' onchange='watermarkRightColor(this.value);'>
 							</div>
 							<div class="labeled">
 								<label><span>Opacity %</span><input id='watermark-opacity' type='number' class='input' oninput='watermarkEdited();' value=40 step=1 min=0 max=100></label>
@@ -681,22 +681,22 @@
 							<h4 class="sec-title">Presets</h4>
 							<h5 class='input-description'>Start from one of your saved cards (filter by category)</h5>
 							<div class="input-grid two margin-bottom">
-								<select id="preset-category" class="input" onchange="refreshPresetList()"><option value="">All categories</option></select>
-								<select id="preset-card" class="input" onchange="loadPreset(this.value)"><option value="" disabled selected>Choose a card...</option></select>
+								<select id="preset-category" aria-label="Preset category" class="input" onchange="refreshPresetList()"><option value="">All categories</option></select>
+								<select id="preset-card" aria-label="Preset card" class="input" onchange="loadPreset(this.value)"><option value="" disabled selected>Choose a card...</option></select>
 							</div>
 							<h5 class='hint'>Save cards to your gallery with a category to use them as presets.</h5>
 						</div>
 						<div class='readable-background panel'>
 							<h4 class="sec-title">Import a real card by name <span class="online-tag">online</span></h4>
-							<input id='import-name' class='input margin-bottom' type='text' onchange='importChanged();' placeholder='Enter Card Name'>
+							<input id='import-name' aria-label='Card name to import' class='input margin-bottom' type='text' onchange='importChanged();' placeholder='Enter Card Name'>
 							<label class='checkbox-container input margin-bottom'>Include all unique prints as options
 								<input id='importAllPrints' type='checkbox' onchange="importChanged();">
 								<span class='checkmark'></span>
 							</label>
 							<h5 class='input-description'>Select a specific card to import</h5>
-							<select class='input margin-bottom' id='import-index' onchange='changeCardIndex();'></select>
+							<select class='input margin-bottom' id='import-index' aria-label='Card to import' onchange='changeCardIndex();'></select>
 							<h5 class='input-description'>Language for card imports (not all languages are always available)</h5>
-							<select class='input' id='import-language' onchange='importChanged();'>
+							<select class='input' id='import-language' aria-label='Import language' onchange='importChanged();'>
 								<option value="en">English</option>
 								<option value="es">Spanish</option>
 								<option value="fr">French</option>
@@ -718,7 +718,7 @@
 								<button class='input btn-red' onclick='deleteCard();'>Delete Selected Card</button>
 							</div>
 							<h5 class='input-description'>Load a saved card</h5>
-							<select id='load-card-options' class='input margin-bottom' onchange='loadCard(this.value);'></select>
+							<select id='load-card-options' aria-label='Saved card' class='input margin-bottom' onchange='loadCard(this.value);'></select>
 							<div class="input-grid three">
 								<button class='input btn-red' onclick='downloadSavedCards();'>Export All</button>
 								<label class='input btn-red file-btn'>Import File<input type='file' accept='.cardconjurer,.txt,.json' oninput='uploadSavedCards(event);'></label>
@@ -777,8 +777,8 @@
 			<p>Every card you save with "Save and Update Gallery" is kept on this device.</p>
 		</section>
 		<div class="gallery-toolbar">
-			<input id="gallery-search" type="search" class="input" placeholder="Search your cards..." oninput="renderGallery()">
-			<select id="gallery-category" class="input" onchange="renderGallery()"><option value="">All categories</option></select>
+			<input id="gallery-search" aria-label="Search your cards" type="search" class="input" placeholder="Search your cards..." oninput="renderGallery()">
+			<select id="gallery-category" aria-label="Gallery category" class="input" onchange="renderGallery()"><option value="">All categories</option></select>
 			<button class="input btn-red" data-action="export-all" onclick="downloadSavedCards()">Export All</button>
 			<label class="input btn-red file-btn">Import File<input type="file" accept=".cardconjurer,.txt,.json" multiple data-action="import-files" oninput="uploadSavedCards(event);"></label>
 		</div>
@@ -838,7 +838,7 @@
 	<!-- Modal dialog (replaces prompt/confirm, which are unreliable in app webviews) -->
 	<div id="dialog" class="dialog hidden" role="dialog" aria-modal="true">
 		<form class="dialog-box" method="dialog" onsubmit="return false;">
-			<h3 id="dialog-title"></h3>
+			<h3 id="dialog-title">Card Studio</h3>
 			<p id="dialog-text"></p>
 			<div id="dialog-fields"></div>
 			<div class="dialog-buttons">

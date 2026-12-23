@@ -12,6 +12,7 @@ src-tauri/gen/android/app/src/main/assets/
 src-tauri/gen/android/.idea/
 *.keystore.properties
 dist/
+engine-checkout/
 .DS_Store
 
 # Android signing key: never committed, provided to CI through secrets

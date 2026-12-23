@@ -132,7 +132,7 @@
 		var inputs = Array.prototype.slice.call(document.querySelectorAll('#print-list input[data-key]'));
 		var items = [];
 		for (var i = 0; i < inputs.length; i++) {
-			var n = Math.min(99, parseInt(inputs[i].value, 10) || 0);
+			var n = Math.min(99, Number.parseInt(inputs[i].value, 10) || 0);
 			if (!n) continue;
 			var key = inputs[i].dataset.key;
 			var image = await CardStore.getImage(key);
@@ -142,8 +142,8 @@
 		if (!items.length) { notify('Set the number of copies for at least one card.', 4); return; }
 		var pdf = await buildPdf(items, {
 			paper: document.querySelector('#print-paper').value,
-			gap: Math.max(0, parseFloat(document.querySelector('#print-gap').value) || 0),
-			bleed: Math.max(0, Math.min(3, parseFloat(document.querySelector('#print-bleed').value) || 0)),
+			gap: Math.max(0, Number.parseFloat(document.querySelector('#print-gap').value) || 0),
+			bleed: Math.max(0, Math.min(3, Number.parseFloat(document.querySelector('#print-bleed').value) || 0)),
 			marks: document.querySelector('#print-marks').checked
 		});
 		await saveBlob('cards-to-print.pdf', pdf);

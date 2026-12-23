@@ -22,6 +22,7 @@ import path from 'node:path';
 import os from 'node:os';
 import sharp from 'sharp';
 import { SITE, get, pool } from './site.mjs';
+import { byCode } from './sort.mjs';
 
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const web = path.join(root, 'web');
@@ -62,7 +63,7 @@ if (SCRIPTS) {
     });
   }
   let added = 0, updated = 0, same = 0;
-  for (const [file, text] of [...done.entries()].sort()) {
+  for (const [file, text] of [...done.entries()].sort(([a], [b]) => byCode(a, b))) {
     const to = path.join(framesDir, file);
     const old = fs.existsSync(to) ? fs.readFileSync(to, 'utf8') : null;
     if (old === null) added++; else if (old.replace(/\r/g, '') === text.replace(/\r/g, '')) { same++; continue; } else updated++;
@@ -153,7 +154,7 @@ if (IMAGES) {
   console.log(`  downloaded ${got} (${(bytes / 1048576).toFixed(1)} MB); not on the site: ${fullMissing.length} images, ${thumbsMissing.length} thumbnails`);
   if (fullMissing.length) console.log('  missing images:\n    ' + fullMissing.join('\n    '));
   if (dynamic.size) console.log('  paths built at runtime (check by hand):\n    ' + [...dynamic].join('\n    '));
-  if (process.env.MISSING_LIST) fs.writeFileSync(process.env.MISSING_LIST, notOnSite.sort().join('\n') + '\n');
+  if (process.env.MISSING_LIST) fs.writeFileSync(process.env.MISSING_LIST, notOnSite.sort(byCode).join('\n') + '\n');
 }
 
 // ---------------------------------------------------------------- fonts
@@ -178,10 +179,11 @@ if (FONTS) {
   const faces = css.replace(/\r/g, '').match(/@font-face\s*\{[^}]*\}/g) || [];
   const out = [], fetched = [], unavailable = [];
   for (let face of faces) {
-    for (const m of [...face.matchAll(/url\(\s*(['"]?)([^)'"]+)\1\s*\)/g)]) {
-      let url = m[2].split(/[?#]/)[0].replace(/^\.\.\//, '/');
+    for (const m of [...face.matchAll(/url\(([^()]*)\)/g)]) {
+      const source = m[1].trim().replace(/^['"]|['"]$/g, '');
+      let url = source.split(/[?#]/)[0].replace(/^\.\.\//, '/');
       try { url = decodeURI(url); } catch { /* keep */ }
-      if (!SAFE_FONT.test(url)) { unavailable.push(m[2] + ' (unsafe path)'); continue; }
+      if (!SAFE_FONT.test(url)) { unavailable.push(source + ' (unsafe path)'); continue; }
       let file = path.join(web, url);
       if (!fs.existsSync(file)) {
         // upstream typo: missing extension
