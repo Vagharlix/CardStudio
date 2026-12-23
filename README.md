@@ -158,7 +158,7 @@ Open an [issue](https://github.com/Vagharlix/CardStudio/issues) with a screensho
 
 ## Built with AI
 
-Card Studio was created with the help of AI (Opus 5.5 Extra).
+Card Studio was created with the help of AI.
 
 I reviewed every plan and set the direction for how the program works.
 
