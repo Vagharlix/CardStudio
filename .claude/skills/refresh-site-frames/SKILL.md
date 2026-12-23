@@ -15,7 +15,7 @@ From the repository root, on a `claude/*` branch from `origin/dev`:
 node scripts/import-site-frames.mjs
 ```
 
-The frame scripts (groups, packs, versions, mana symbols) into `web/js/frames/`, their images as WebP into `web/img/`, and `web/css/card-fonts.css` with the missing font files. `--scripts-only`, `--images-only` or `--fonts-only` run one part.
+The frame scripts (groups, packs, versions, mana symbols) into `web/js/frames/`, their images as WebP into `web/img/`, and `web/css/card-fonts.css` with the missing font files. `--scripts-only`, `--images-only` or `--fonts-only` run one part. Images the app already has are not downloaded again: for a pack the site has redrawn (elements stretched or misplaced), add `--images-only --refresh /img/frames/<folder>/`, and check that cards saved with the old images still render (`updateVaultPlace()` in `web/js/app/ui/card.js` is an example).
 
 ```bash
 node scripts/import-site-custom-frames.mjs

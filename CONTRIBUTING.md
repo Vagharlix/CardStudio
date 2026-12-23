@@ -184,6 +184,12 @@ Frames, packs and fonts come from mtgcardbuilder.com (needs Internet):
 node scripts/import-site-frames.mjs
 ```
 
+It only downloads the images the app does not have. When the site has redrawn a pack (its frames sit in the wrong place in the app), download that pack's folder again:
+
+```bash
+node scripts/import-site-frames.mjs --images-only --refresh /img/frames/vault/
+```
+
 ```bash
 node scripts/import-site-custom-frames.mjs
 ```
