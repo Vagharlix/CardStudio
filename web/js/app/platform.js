@@ -70,7 +70,9 @@
 	HTMLAnchorElement.prototype.click = function () {
 		if (this.hasAttribute('download') && this.href && (tauri || this.href.indexOf('data:') === 0)) {
 			var name = this.getAttribute('download') || 'download';
-			blobFromHref(this.href).then(function (blob) { saveBlob(name, blob); });
+			blobFromHref(this.href)
+				.then(function (blob) { return saveBlob(name, blob); })
+				.catch(function (e) { notify('Could not save the file: ' + e, 8); });
 			return;
 		}
 		return nativeClick.call(this);
