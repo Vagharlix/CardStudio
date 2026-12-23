@@ -12,6 +12,9 @@ name: Build apps
 #    fichiers sont seulement construits (artefacts du run).
 # Sur une PR qui touche ce workflow : tout est construit, rien n'est publié.
 #
+# Une fois la version publiée, main avance jusqu'à son commit : main montre
+# toujours le code de la dernière release (docs/decisions/0012-main-is-the-last-release.md).
+#
 # Fichiers (noms de Tauri ; le README pointe sur le nom fixe de l'APK) :
 #   Card.Studio_<v>_amd64.AppImage / _amd64.deb / -1.x86_64.rpm   Linux
 #   Card.Studio_<v>_x64-setup.exe / _x64_en-US.msi                Windows
@@ -311,7 +314,7 @@ jobs:
       && (needs.desktop.result == 'success' || needs.desktop.result == 'skipped')
       && (needs.android.result == 'success' || needs.android.result == 'skipped')
     runs-on: ubuntu-latest
-    # seul job qui écrit : il crée la release et y dépose les fichiers
+    # droit d'écrire : il crée la release et y dépose les fichiers
     permissions:
       contents: write
     steps:
@@ -345,3 +348,25 @@ jobs:
           prerelease: ${{ needs.plan.outputs.prerelease == 'true' }}
           files: dist/*
           body_path: notes.md
+
+  # main = dernière version publiée. Avance simple, jamais forcée : GitHub la
+  # refuse si main contient un commit absent de dev, et le job échoue sans
+  # toucher à la release. Ni pré-release, ni version publiée hors de dev.
+  main:
+    name: Move main to the release
+    needs: [plan, release]
+    if: >-
+      !cancelled() && needs.release.result == 'success'
+      && needs.plan.outputs.prerelease == 'false' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    # droit d'écrire : il avance la branche main
+    permissions:
+      contents: write
+    steps:
+      - name: Fast-forward main
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+        run: gh api -X PATCH "repos/$REPO/git/refs/heads/main" -f sha="$SHA" -F force=false --jq .object.sha

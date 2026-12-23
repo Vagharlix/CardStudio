@@ -7,6 +7,8 @@ Read [docs/architecture.md](docs/architecture.md) (and its [known pitfalls](docs
 ## Branches and pull requests
 
 - `dev` is the integration branch: every pull request targets it, from a `claude/*` (or feature) branch. Nobody pushes to `dev` or `main` directly.
+- `main` is the default branch, so that visitors see the code of the last published release. *Build apps* moves it there after each release; no pull request targets it. GitHub proposes `main` for a new pull request: choose `dev`.
+- GitHub reads the issue template, the issue bot and the Dependabot settings from `main`: a change to them takes effect at the next release.
 - One pull request = one outcome, with a conventional title (`feat:`, `fix:`, `docs:`, `ci:`, `chore:`, `refactor:`, `test:`, `perf:`, `style:`) and the body of the [pull request template](.github/PULL_REQUEST_TEMPLATE.md).
 - Pull requests are squash-merged; the head branch is deleted on merge.
 
@@ -161,8 +163,8 @@ A release is published by merging its notes into `dev`:
 
 1. Move the lines of `docs/releases/unreleased.md` into a new `docs/releases/X.Y.Z.md` (`## Card Studio X.Y.Z`, then `### Added`, `### Changed`, `### Fixed`), and empty the sections of `unreleased.md`.
 2. Set the version `X.Y.Z` in `src-tauri/tauri.conf.json`, the only place that holds it.
-3. Open the pull request into `dev`. Once it is merged, *Build apps* builds every system and publishes the release `vX.Y.Z`, with the notes and `.github/release-install.md` as its text.
-4. Check every file of the release (one per system) and its size.
+3. Open the pull request into `dev`. Once it is merged, *Build apps* builds every system and publishes the release `vX.Y.Z`, with the notes and `.github/release-install.md` as its text, then moves `main` to the released commit.
+4. Check every file of the release (one per system) and its size, and that `main` is at the tag.
 
 A pre-release (`v1.5.0-beta.1`) is published from the Actions tab: *Build apps*, *Run workflow*, the tag in *release*. Its notes file is `docs/releases/1.5.0-beta.1.md`.
 
