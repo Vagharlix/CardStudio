@@ -1,7 +1,7 @@
-// Imports the card engine (scripts, frame packs, fonts, images) from a local
-// Card Conjurer checkout into web/, converting PNG images to WebP.
+// Imports the card engine (scripts, frame packs, fonts, images) from a checkout
+// placed in engine-checkout/ (ignored by git) into web/, converting PNG images to WebP.
 //
-// Usage: node scripts/import-engine.mjs <path-to-cardconjurer-checkout> [--quality 90]
+// Usage: node scripts/import-engine.mjs [--quality 90]
 //
 // The engine keeps referring to ".png" paths: web/js/app/assets.js maps them to
 // ".webp" at runtime, so frame packs and saved cards stay compatible.
@@ -10,15 +10,16 @@ import path from 'node:path';
 import os from 'node:os';
 import sharp from 'sharp';
 
-const src = process.argv[2];
-if (!src || !fs.existsSync(path.join(src, 'js', 'creator-23.js'))) {
-  console.error('Usage: node scripts/import-engine.mjs <cardconjurer-checkout>');
-  process.exit(1);
-}
 const qIdx = process.argv.indexOf('--quality');
 const QUALITY = qIdx > 0 ? Number(process.argv[qIdx + 1]) : 90;
 const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const web = path.join(root, 'web');
+// dossier fixe : le script ne lit et ne copie rien d'un chemin donné en argument
+const src = path.join(root, 'engine-checkout');
+if (!fs.existsSync(path.join(src, 'js', 'creator-23.js'))) {
+  console.error('Put the engine checkout in engine-checkout/ (js/creator-23.js not found there).');
+  process.exit(1);
+}
 
 // PNGs kept as PNG: the engine compares these names literally.
 const KEEP_PNG = new Set(['img/blank.png', 'img/black.png', 'img/blankThumb.png', 'img/blackThumb.png']);

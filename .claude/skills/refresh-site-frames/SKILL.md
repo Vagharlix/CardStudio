@@ -35,7 +35,7 @@ node scripts/build-data.mjs
 
 The offline set codes in `web/js/app/generated.js`.
 
-`scripts/import-engine.mjs` (the engine itself, from a local checkout) runs before all of these, and only when the engine changes: it replays the app's engine fixes and writes an older `card-fonts.css`.
+`scripts/import-engine.mjs` (the engine itself, from a checkout placed in `engine-checkout/`) runs before all of these, and only when the engine changes: it replays the app's engine fixes and writes an older `card-fonts.css`.
 
 ## 2. Check
 
