@@ -101,6 +101,7 @@ Before merging a pull request:
 - Require every CI check completed and green (`checks`, `e2e`, `rust`, SonarCloud, and the others that ran), and a clean merge state, for the exact head SHA.
 - Fix every substantive review finding and resolve every review thread.
 - Query SonarQube Cloud directly for the pull request and require zero unresolved issues, zero security hotspots and zero new-code duplication. A green quality-gate check alone is insufficient when it still reports issues.
+- The whole project stays at zero open issues too, not only the new code: SonarQube adds rules over time, so query the project itself before a release and after it reaches `main` (the branch SonarQube analyses), and fix what it reports at its cause (never by marking it accepted without the owner's agreement).
 - Re-run the gate after every follow-up commit, including documentation-only fixes, then squash-merge with a neutral title and message, and start again from an up-to-date `dev`.
 - After the merge, nothing of the pull request stays open: its head branch is deleted (the repository's *Automatically delete head branches* setting). A pull request whose content reached `dev` through another one is closed with a comment naming that one.
 
