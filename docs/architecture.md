@@ -77,7 +77,10 @@ The engine works through global functions. The app changes its behavior by repla
 - **plan**: picks the tag, the version, the systems (all, or the ticked ones from the Actions tab) and whether to publish; a release without its notes file stops here.
 - **desktop**: Linux (ubuntu-22.04: `.AppImage`, `.deb`, `.rpm`), Windows (`.exe`, `.msi`; `.exe` only for a pre-release, which WiX refuses), macOS Apple Silicon (`.dmg`), `tauri build` with the version of the tag (the CLI installed by `npm ci --ignore-scripts`, not `npx`).
 - **android**: arm64 APK named `Card-Studio-main-arm64.apk` (the README's direct link), signed with the key from the `ANDROID_KEYSTORE_BASE64` and `ANDROID_KEYSTORE_PASSWORD` secrets (alias `card-studio`). Without them a release stops, and a build-only run uses a throw-away key that cannot update an installed app.
-- **release**: the only job with write access. Once every build succeeded, it publishes every file in one GitHub release, whose text is the release notes followed by `.github/release-install.md`; a tag with a hyphen (`v1.5.0-beta.1`) is a pre-release.
+- **release**: once every build succeeded, it publishes every file in one GitHub release, whose text is the release notes followed by `.github/release-install.md`; a tag with a hyphen (`v1.5.0-beta.1`) is a pre-release.
+- **main**: after a release published from `dev` (not a pre-release), fast-forwards `main` to the released commit, so that the default branch holds the last release ([decision](decisions/0012-main-is-the-last-release.md)).
+
+Only `release` and `main` have write access.
 
 Every action is pinned on a commit SHA.
 

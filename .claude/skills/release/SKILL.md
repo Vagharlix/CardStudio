@@ -35,6 +35,7 @@ Merging `docs/releases/X.Y.Z.md` into `dev`, with the version bump, publishes `v
 
 - The run: `gh api "repos/Vagharlix/CardStudio/actions/runs?branch=dev&event=push&per_page=5" --jq '.workflow_runs[] | "\(.name) \(.status) \(.conclusion) \(.html_url)"'` (about 30 to 40 minutes; a macOS job that no runner picks up is re-run with `POST .../actions/runs/<id>/rerun-failed-jobs`).
 - The release: `gh api repos/Vagharlix/CardStudio/releases/tags/vX.Y.Z --jq '.body, (.assets[] | "\(.name) \(.size)")'` → 7 files with sensible sizes (`.AppImage`, `.deb`, `.rpm`, `-setup.exe`, `.msi`, `.dmg`, `Card-Studio-main-arm64.apk`; no `.msi` for a pre-release), and a body = the notes, `---`, then the installation text.
+- `main` at the release: `gh api repos/Vagharlix/CardStudio/compare/vX.Y.Z...main --jq .status` → `identical` (not for a pre-release). If the *Move main to the release* job failed, the release itself is fine: `main` holds a commit that `dev` lacks; tell the owner, never force it.
 - Tell the owner in French: the link, the file per system, and on Android to install over the old version without uninstalling.
 
 ## Known failures

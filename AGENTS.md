@@ -7,7 +7,7 @@ Card Studio is an offline custom card editor for desktop (Linux, Windows, macOS)
 ## Working agreement
 
 - Never edit `README.md` (the repository root README) unless the owner explicitly asks for that change. Leave it out of every other pull request, including documentation updates and releases; describe user-visible changes in the release notes or `docs/` instead.
-- Deliver every repository change through a pull request from a dedicated `claude/*` branch into `dev`. Never push directly to `dev` or `main`, never force-push, never rewrite their history. Do not stop at a local commit or branch: push it and open the pull request as a draft.
+- Deliver every repository change through a pull request from a dedicated `claude/*` branch, created from an up-to-date `origin/dev`, into `dev`. `main` is the default branch on GitHub but only holds the last published release: never start a branch from it or target it ([decision](docs/decisions/0012-main-is-the-last-release.md)). Never push directly to `dev` or `main`, never force-push, never rewrite their history. Do not stop at a local commit or branch: push it and open the pull request as a draft.
 - Merge only when the owner explicitly says so ("fusionne"), and only once the merge gate below is met.
 - Keep each pull request to one coherent outcome that can be understood, tested and reviewed on its own. When a piece of work needs several pull requests, each one says in which order to merge them.
 - Commit frequently in small, coherent units with conventional messages (`feat`, `fix`, `chore`, `docs`, `ci`, `style`, `refactor`, `test`, `perf`). Prefer a failing focused test followed promptly by its implementation commit when test-first work is practical.
