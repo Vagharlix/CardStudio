@@ -681,6 +681,15 @@ pub async fn library_backup_sync<R: Runtime>(app: AppHandle<R>) -> Result<u32, S
     result
 }
 
+/// Contenu d'un réglage ; `None` s'il n'a jamais été enregistré.
+fn read_state(dir: &Path, name: &str) -> Result<Option<String>, String> {
+    match fs::read(dir.join(name)) {
+        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
+        Err(e) => Err(format!("{name}: {e}")),
+    }
+}
+
 /// Small app settings kept in the private data folder.
 #[tauri::command]
 pub async fn state_get<R: Runtime>(
@@ -689,12 +698,7 @@ pub async fn state_get<R: Runtime>(
 ) -> Result<Option<String>, String> {
     let dir = state_dir(&app)?;
     let name = format!("{}.json", check_state_key(&key)?);
-    blocking(move || match fs::read(dir.join(&name)) {
-        Ok(bytes) => Ok(Some(String::from_utf8_lossy(&bytes).into_owned())),
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => Ok(None),
-        Err(e) => Err(format!("{name}: {e}")),
-    })
-    .await
+    blocking(move || read_state(&dir, &name)).await
 }
 
 /// Saves a setting; `value` none deletes it.
