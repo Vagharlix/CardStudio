@@ -20,7 +20,7 @@
     "@playwright/test": "1.66.1",
     "@tauri-apps/cli": "^2.9.0",
     "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "globals": "^17.15.1",
     "keyrune": "^3.20.0",
     "sharp": "^0.35.6"
   },
